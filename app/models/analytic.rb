@@ -20,19 +20,26 @@ class Analytic
   end
 
   def date_valid?
-    unless /\d{4}-\d{2}-\d{2}/.match? date
+    unless /\d{4}-\d{2}-\d{2}/.match?(date.to_s)
       errors.add(:date, :invalid) unless errors.added?(:date, :invalid)
       return false
     end
 
     begin
-      Date.parse date
+      Date.parse date.to_s
     rescue Date::Error
       add_generic_error
       return false
     end
 
     true
+  end
+
+  def previous_month
+    result = Analytic.new
+    result.config = config
+    result.date = date.to_date - 1.month
+    result
   end
 
   private

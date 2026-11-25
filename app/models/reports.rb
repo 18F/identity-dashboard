@@ -57,7 +57,7 @@ class Reports
 
   def initialize(analytic)
     @issuer = analytic.config&.issuer
-    @chosen_date = DateTime.parse(analytic.date) if analytic.date_valid?
+    @chosen_date = analytic.date.to_datetime if analytic.date_valid?
     @chosen_date ||= DateTime.now
     @storage = AnalyticsReportStorage.new(issuer, chosen_date_as_string)
     @raw_data = unwrap(@storage.fetch)
@@ -116,6 +116,8 @@ class Reports
   # rubocop:enable Rails/Delegate
 
   def formatted_period_start_date
+    return '' if report_information.blank?
+
     Date.parse(report_information['period_start_date']).strftime('%Y-%m-%d')
   end
 
