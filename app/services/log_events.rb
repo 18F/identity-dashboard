@@ -180,7 +180,7 @@ module LogEvents
     if errors
       details[:errors] = {
         user_facing_errors: errors.user_facing_errors,
-        unrecoverable_errors: errors.unrecoverable_errors,
+        unrecoverable_errors: errors.unrecoverable_error_internal_details,
       }
     end
     track_event('partner_portal_zendesk_response', { status: }.merge(details))

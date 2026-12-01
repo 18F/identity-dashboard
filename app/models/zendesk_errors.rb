@@ -31,6 +31,13 @@ class ZendeskErrors
     end
   end
 
+
+  def unrecoverable_error_internal_details(with_request)
+    return [] unless unrecoverable_errors.any?
+
+  { messages: unrecoverable_errors, details: with_request.request.host}
+  end
+
   # @return Array
   def user_facing_errors
     return [] unless any?
