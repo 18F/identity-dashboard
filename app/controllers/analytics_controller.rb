@@ -126,8 +126,8 @@ class AnalyticsController < ApplicationController # :nodoc:
   def three_months_of_reports
     @three_months_of_reports ||= [
       reports,
-      Reports.new(analytic.previous_month),
-      Reports.new(analytic.previous_month.previous_month),
+      Reports.new(analytic.months_ago(1)),
+      Reports.new(analytic.months_ago(2)),
     ]
   end
 end

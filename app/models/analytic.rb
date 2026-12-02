@@ -35,10 +35,13 @@ class Analytic
     true
   end
 
-  def previous_month
+  # @param count [Integer] number of months to count backward
+  def months_ago(count)
+    date_to_use = date if date_valid?
+    date_to_use ||= Reports.available_dates([config]).last
     result = Analytic.new
     result.config = config
-    result.date = date.to_date - 1.month
+    result.date = date_to_use.to_date - count.month
     result
   end
 

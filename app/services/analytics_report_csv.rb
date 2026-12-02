@@ -3,12 +3,12 @@
 # Assumes all columns have the same rows.
 class AnalyticsReportCsv
   HEADER_ROW = ['', 'Description', 'Requested Month', 'Prior Month', 'Two Months Prior'].freeze
-  attr_reader :report_data, :base_report, :first_csv_report
+  attr_reader :report_data, :initial_report_data, :template_csv
 
   def initialize(*report_data)
     @report_data = report_data
-    @base_report = report_data.first
-    @first_csv_report = csv_reports.first
+    @initial_report_data = report_data.first
+    @template_csv = csv_reports.first
   end
 
   def report_data_csv
@@ -18,8 +18,8 @@ class AnalyticsReportCsv
   end
 
   def filename
-    period_id = base_report.period_calendar_id
-    friendly_name = base_report.service_provider_name
+    period_id = initial_report_data.period_calendar_id
+    friendly_name = initial_report_data.service_provider_name
 
     "logingov_#{friendly_name.parameterize.underscore}_#{period_id}.csv"
   end
@@ -33,13 +33,13 @@ class AnalyticsReportCsv
   end
 
   def csv_reports
-    report_data.map { |r| Report::CSV.new(r) }
+    @csv_reports ||= report_data.map { |r| Report::CSV.new(r) }
   end
 
   def full_csv
     CSV.generate(headers: true) do |csv|
       add_headers(csv)
-      first_csv_report.column.each_key do |key|
+      template_csv.column.each_key do |key|
         csv << row(key)
       end
     end
@@ -56,8 +56,8 @@ class AnalyticsReportCsv
 
   def row(key)
     [
-      first_csv_report.column[key][:header],
-      first_csv_report.column[key][:description],
+      template_csv.column[key][:header],
+      template_csv.column[key][:description],
       *csv_reports.map { |report| report.data_for(key) },
     ]
   end
