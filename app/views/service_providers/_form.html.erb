@@ -275,7 +275,7 @@ B7xxt8BVc69rHV15A0qyx77CLSj3tCx2IUXVqRs5mlvA==
   <%= form.input :push_notification_url,
                  input_html: { class: 'usa-input' },
                  label: 'Push notification URL',
-                 hint: I18n.t('service_provider_form.push_notification_url') %>
+                 hint: t('service_provider_form.push_notification_url_html') %>
   <%# BEGIN redirect_uris %>
     <% if policy(form.object).edit_idv_follow_up? %>
       <%= form.input :post_idv_follow_up_url,

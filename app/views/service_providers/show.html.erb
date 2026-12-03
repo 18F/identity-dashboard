@@ -187,7 +187,7 @@
   <label for="push_notification_url">Push Notification URL: </label>
   <span class="font-mono-xs margin-left-5"><%= service_provider.push_notification_url %></span>
 </h2>
-<p class="text-italic"><%= I18n.t('service_provider_form.push_notification_url') %></p>
+<p class="text-italic"><%= t('service_provider_form.push_notification_url_html') %></p>
 <hr>
 
 <% if service_provider.oidc? %>
