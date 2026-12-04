@@ -99,7 +99,7 @@ group :test do
   gem 'sinatra', '~> 4.2.2'
   gem 'timecop'
   gem 'webmock'
-  gem 'websocket-driver', '>= 0.9.0'
+  gem 'websocket-driver', '>= 0.9.1'
 end
 
 group :production do
