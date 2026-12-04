@@ -40,7 +40,7 @@ RSpec.describe Role, type: :model do
         roles_hash = {
           'logingov_admin' => 'Login.gov Admin',
           'logingov_readonly' => 'Login.gov Readonly',
-          'partner_admin' => 'Sandbox Partner Admin',
+          'partner_admin' => 'Sandbox Team Admin',
           'partner_developer' => 'Sandbox Team Dev',
           'partner_readonly' => 'Team Readonly',
           'partner_reports_readonly' => 'Team Reports Readonly',
