@@ -21,9 +21,20 @@
     </button>
     <div id="access-levels-content" class="usa-accordion__content">
       <ul class="usa-list">
-        <li><strong><%= IdentityConfig.store.prod_like_env ? 'Production' : 'Sandbox' %> Admin:</strong> Can add and delete users on teams; grant and rescind permissions; edit and delete existing configs; view reports for existing configs</li>
-        <li><strong><%= IdentityConfig.store.prod_like_env ? 'Production' : 'Sandbox' %> Developer:</strong> Can view and edit configurations but cannot publish or manage users</li>
-        <li><strong><%= IdentityConfig.store.prod_like_env ? 'Production' : 'Sandbox' %> Viewer:</strong> Can only view configurations (read-only access)</li>
+        <li><strong><%= IdentityConfig.store.prod_like_env ? 'Production' : 'Sandbox' %> Team Admin:</strong> 
+          <%= IdentityConfig.store.prod_like_env ? t('team_memberships.partner_admin_prod_description') : t('team_memberships.partner_admin_description') %>
+        </li>
+        <li><strong><%= IdentityConfig.store.prod_like_env ? 'Production' : 'Sandbox' %> Team Dev:</strong>
+          <%= IdentityConfig.store.prod_like_env ? t('team_memberships.partner_developer_prod_description') : t('team_memberships.partner_developer_description') %>
+        </li>
+        <li><strong>Team Readonly:</strong>
+           <%= IdentityConfig.store.prod_like_env ? t('team_memberships.partner_readonly_prod_description') : t('team_memberships.partner_readonly_description') %>
+        </li>
+        <% if IdentityConfig.store.prod_like_env == true %>
+          <li><strong>Team Reports Readonly:</strong>
+            <%= t('team_memberships.partner_reports_readonly_prod_description') %>
+          </li>
+        <% end %>
       </ul>
     </div>
   </div>
