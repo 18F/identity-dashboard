@@ -59,7 +59,7 @@ describe AnalyticsReportCsv do
       expect(csv.length).to eq(45)
       expect(csv[0]).to eq(['', 'Category', 'Description',
                             'Requested Month', 'Prior Month', 'Two Months Prior'])
-      expect(csv[1]).to eq(['Start Date', 'First day of the reporting month',
+      expect(csv[1]).to eq(['Start Date', '', 'First day of the reporting month',
                             '2026-07-01', '2026-06-01', '2026-05-01'])
       expect(csv[2]).to eq(
         [
@@ -105,7 +105,7 @@ reports: { descriptions: { count_active_users: nil } })
       blank_subject = described_class.new(blank_report)
       csv = CSV.parse(blank_subject.report_data_csv)
       expect(csv.length).to be(1)
-      expect(csv[0]).to eq(['', 'Description',
+      expect(csv[0]).to eq(['', 'Category', 'Description',
                             'Requested Month', 'Prior Month', 'Two Months Prior'])
     end
 
@@ -117,7 +117,7 @@ reports: { descriptions: { count_active_users: nil } })
         expect(csv.length).to eq(45)
         # This currently does not change the headers. We could, but I'm skipping it for now for
         # YAGNI reasons
-        expect(csv[1]).to eq(['Start Date', 'First day of the reporting month',
+        expect(csv[1]).to eq(['Start Date', '', 'First day of the reporting month',
                               '2026-07-01'])
         expect(csv[6]).to eq(
           [
