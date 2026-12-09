@@ -122,6 +122,7 @@ reports: { descriptions: { count_active_users: nil } })
         expect(csv[6]).to eq(
           [
             'Identity Verified Users',
+            'Identity Verification',
             'Total number of identity verified users (new and preverified)',
             '73679',
           ],
