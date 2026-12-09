@@ -57,7 +57,7 @@ describe AnalyticsReportCsv do
     it 'outputs expected data' do
       csv = CSV.parse(exported_csv)
       expect(csv.length).to eq(45)
-      expect(csv[0]).to eq(['', 'Description',
+      expect(csv[0]).to eq(['', 'Category', 'Description',
                             'Requested Month', 'Prior Month', 'Two Months Prior'])
       expect(csv[1]).to eq(['Start Date', 'First day of the reporting month',
                             '2026-07-01', '2026-06-01', '2026-05-01'])
@@ -71,6 +71,7 @@ describe AnalyticsReportCsv do
       expect(csv[6]).to eq(
         [
           'Identity Verified Users',
+          'Identity Verification',
           'Total number of identity verified users (new and preverified)',
           '73679', '62232', '51881'
         ],
@@ -94,7 +95,7 @@ reports: { descriptions: { count_active_users: nil } })
 
       it 'leaves the description blank' do
         csv = CSV.parse(exported_csv)
-        expect(csv[2]).to eq(['Number of Users Who Accessed Your Services', '',
+        expect(csv[2]).to eq(['Number of Users Who Accessed Your Services', 'Usage', '',
                               '73679', '62232', '51881'])
       end
     end
