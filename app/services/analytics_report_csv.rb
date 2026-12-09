@@ -49,9 +49,9 @@ class AnalyticsReportCsv
   def add_headers(csv)
     csv << HEADER_ROW
     csv << [
-      'Start Date',
+      'Start Date', '',
       I18n.t('reports.descriptions.start_date'),
-      *report_data.map(&:formatted_period_start_date),
+      *report_data.map(&:formatted_period_start_date)
     ]
   end
 
