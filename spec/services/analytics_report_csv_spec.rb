@@ -78,9 +78,9 @@ describe AnalyticsReportCsv do
         ],
       )
       expect(csv[29][0]).to eq('Phone Number Record Check Failure')
-      expect(csv[29][3]).to eq('1759')
+      expect(csv[29][3]).to eq('2155')
       expect(csv[39]).to eq(
-        ['SMS', 'Proportion of successful authentications using SMS',
+        ['SMS', 'Authentication', 'Proportion of successful authentications using SMS',
          '0.3777', '0.3826', '0.3788'],
       )
     end
