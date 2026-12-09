@@ -24,6 +24,8 @@ module Report
     # applying the `DEFAULT_LIBRAY_OPTIONS` above.
     LIBRARY_MERGE_KEYS = %i[chart plotOptions].freeze
 
+    # @param [::Reports] reports Any number of instances of the Reports class, though only
+    # a maximum of three will be used
     def initialize(reports)
       @data = reports.data
     end
