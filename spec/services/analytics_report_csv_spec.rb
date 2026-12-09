@@ -64,6 +64,7 @@ describe AnalyticsReportCsv do
       expect(csv[2]).to eq(
         [
           'Number of Users Who Accessed Your Services',
+          'Usage',
           'Total number of users that accessed services via Login.gov',
           '73679', '62232', '51881'
         ],
