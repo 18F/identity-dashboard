@@ -131,6 +131,9 @@ class AnalyticsController < ApplicationController # :nodoc:
     ]
   end
 
+  # One report per week overlapping the requested month, but only for issuers that publish
+  # weekly reports at all. Most do not yet, and for those this costs a single cached folder
+  # lookup and no per-week work. Only built for CSV exports, never for the HTML page.
   def weekly_reports
     @weekly_reports ||= if weekly_reports_available?
                           analytic.weeks_in_month.map do |week|
@@ -141,10 +144,8 @@ class AnalyticsController < ApplicationController # :nodoc:
                         end
   end
 
-  # Weekly data is still being validated, so it is limited to Login.gov Admins for now
   def weekly_reports_available?
-    policy(analytic).weekly_columns? &&
-      analytic.config.present? &&
+    analytic.config.present? &&
       AnalyticsReportStorage.weekly_reports?(analytic.config.issuer)
   end
 end

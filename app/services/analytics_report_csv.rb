@@ -33,20 +33,20 @@ class AnalyticsReportCsv
 
   private
 
-  # Once any week has data, every overlapping week gets a
+  # Weekly reports are only published for some issuers. Emitting a run of empty "Week N"
+  # columns for everyone else would be noise, so the weekly columns appear only when at
+  # least one week actually has data. Once any week has data, every overlapping week gets a
   # column so that "Week 3" always means the third week overlapping the month.
   def weekly_columns?
-    return @weekly_columns if @weekly_columns.present?
+    return @weekly_columns if defined?(@weekly_columns)
 
     @weekly_columns = weekly_report_data.any?(&:report_information_present?)
   end
 
   def header_row
-    HEADER_ROW + list_of_week_headers
-  end
+    return HEADER_ROW unless weekly_columns?
 
-  def list_of_week_headers
-    weekly_columns? ? weekly_report_data.each_index.map { |index| "Week #{index + 1}" } : []
+    [*HEADER_ROW, *weekly_report_data.each_index.map { |index| "Week #{index + 1}" }]
   end
 
   def headers_only
@@ -95,6 +95,8 @@ class AnalyticsReportCsv
       template_csv.column[key][:header],
       template_csv.column[key][:category],
       template_csv.column[key][:description],
+      *month_cells(csv_reports.map { |report| report.data_for(key) }),
+      *week_cells(weekly_csv_reports.map { |report| report.data_for(key) }),
     ]
   end
 

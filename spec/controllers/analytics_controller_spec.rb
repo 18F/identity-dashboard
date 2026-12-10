@@ -214,6 +214,56 @@ describe AnalyticsController do
             get :index, as: 'csv', params: { team: admin_team.id, uuid: sp.uuid, date: }
 
             expect(CSV.parse(response.body)[0]).to eq(
+              ['', 'Description', 'Requested Month', 'Prior Month', 'Two Months Prior'],
+            )
+          end
+
+          it 'does not build a report for any week' do
+            allow(Reports).to receive(:new).and_call_original
+
+            get :index, as: 'csv', params: { team: admin_team.id, uuid: sp.uuid, date: }
+
+            expect(response).to be_ok
+            expect(Reports).to_not have_received(:new).with(anything, cadence: :weekly)
+            expect(Reports).to have_received(:new).exactly(3).times
+          end
+        end
+
+        context 'when the issuer publishes weekly reports' do
+          let(:date) { '2026-07-01' }
+
+          it 'exports a column for every week overlapping the month' do
+            get :index, as: 'csv', params: { team: admin_team.id, uuid: sp.uuid, date: }
+
+            csv_data = CSV.parse(response.body)
+            expect(csv_data[0]).to eq(
+              ['', 'Description', 'Requested Month', 'Prior Month', 'Two Months Prior',
+               'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+            )
+            # Week 1 starts 2026-06-29, outside the requested month, and is still included
+            expect(csv_data[1]).to eq(
+              ['Start Date', 'First day of the reporting period',
+               '2026-07-01', '2026-06-01', '2026-05-01',
+               '2026-06-29', '2026-07-06', '2026-07-13', '2026-07-20', '2026-07-27'],
+            )
+          end
+        end
+
+        context 'when the issuer publishes no weekly reports' do
+          # 1939 has a monthly folder but no weekly folder, which is the state nearly every
+          # service provider is in today.
+          let(:sp) do
+            create(:service_provider,
+              :ready_to_activate,
+              issuer: issuer0,
+              team: admin_team)
+          end
+          let(:date) { '2026-04-01' }
+
+          it 'exports only the month columns' do
+            get :index, as: 'csv', params: { team: admin_team.id, uuid: sp.uuid, date: }
+
+            expect(CSV.parse(response.body)[0]).to eq(
               ['', 'Category', 'Description', 'Requested Month', 'Prior Month', 'Two Months Prior'],
             )
           end

@@ -32,6 +32,7 @@ describe Reports do
       subject = described_class.new(analytic, cadence: :weekly)
 
       expect(subject.weekly?).to be(true)
+      expect(subject.time_interval_size).to eq('week')
       expect(subject.formatted_period_start_date).to eq('2026-07-06')
       expect(subject.data['count_active_users']).to eq(16209)
     end
