@@ -57,13 +57,14 @@ describe AnalyticsReportCsv do
     it 'outputs expected data' do
       csv = CSV.parse(exported_csv)
       expect(csv.length).to eq(45)
-      expect(csv[0]).to eq(['', 'Description',
+      expect(csv[0]).to eq(['', 'Category', 'Description',
                             'Requested Month', 'Prior Month', 'Two Months Prior'])
-      expect(csv[1]).to eq(['Start Date', 'First day of the reporting month',
+      expect(csv[1]).to eq(['Start Date', '', 'First day of the reporting month',
                             '2026-07-01', '2026-06-01', '2026-05-01'])
       expect(csv[2]).to eq(
         [
           'Number of Users Who Accessed Your Services',
+          'Usage',
           'Total number of users that accessed services via Login.gov',
           '73679', '62232', '51881'
         ],
@@ -71,14 +72,15 @@ describe AnalyticsReportCsv do
       expect(csv[6]).to eq(
         [
           'Identity Verified Users',
+          'Identity Verification',
           'Total number of identity verified users (new and preverified)',
           '73679', '62232', '51881'
         ],
       )
       expect(csv[29][0]).to eq('Phone Number Record Check Failure')
-      expect(csv[29][3]).to eq('1759')
+      expect(csv[29][3]).to eq('2155')
       expect(csv[39]).to eq(
-        ['SMS', 'Proportion of successful authentications using SMS',
+        ['SMS', 'Authentication', 'Proportion of successful authentications using SMS',
          '0.3777', '0.3826', '0.3788'],
       )
     end
@@ -94,7 +96,7 @@ reports: { descriptions: { count_active_users: nil } })
 
       it 'leaves the description blank' do
         csv = CSV.parse(exported_csv)
-        expect(csv[2]).to eq(['Number of Users Who Accessed Your Services', '',
+        expect(csv[2]).to eq(['Number of Users Who Accessed Your Services', 'Usage', '',
                               '73679', '62232', '51881'])
       end
     end
@@ -104,7 +106,7 @@ reports: { descriptions: { count_active_users: nil } })
       blank_subject = described_class.new(blank_report)
       csv = CSV.parse(blank_subject.report_data_csv)
       expect(csv.length).to be(1)
-      expect(csv[0]).to eq(['', 'Description',
+      expect(csv[0]).to eq(['', 'Category', 'Description',
                             'Requested Month', 'Prior Month', 'Two Months Prior'])
     end
 
@@ -116,11 +118,12 @@ reports: { descriptions: { count_active_users: nil } })
         expect(csv.length).to eq(45)
         # This currently does not change the headers. We could, but I'm skipping it for now for
         # YAGNI reasons
-        expect(csv[1]).to eq(['Start Date', 'First day of the reporting month',
+        expect(csv[1]).to eq(['Start Date', '', 'First day of the reporting month',
                               '2026-07-01'])
         expect(csv[6]).to eq(
           [
             'Identity Verified Users',
+            'Identity Verification',
             'Total number of identity verified users (new and preverified)',
             '73679',
           ],

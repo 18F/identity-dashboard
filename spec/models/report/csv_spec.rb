@@ -25,6 +25,7 @@ describe Report::CSV do
   describe '#column' do
     it 'return information about the relevant column' do
       expect(subject.column['count_blocked_attempted_fraud']).to eq({
+        category: 'Identity Verification',
         header: I18n.t('reports.count_blocked_attempted_fraud'),
         description: I18n.t('reports.descriptions.count_blocked_attempted_fraud'),
         data: test_data['count_blocked_attempted_fraud'],

@@ -2,7 +2,8 @@
 # Passes one or more instances of the Reports to Report::CSV to extract columns.
 # Assumes all columns have the same rows.
 class AnalyticsReportCsv
-  HEADER_ROW = ['', 'Description', 'Requested Month', 'Prior Month', 'Two Months Prior'].freeze
+  HEADER_ROW = ['', 'Category', 'Description', 'Requested Month', 'Prior Month',
+                'Two Months Prior'].freeze
   attr_reader :report_data, :initial_report_data, :template_csv
 
   def initialize(*report_data)
@@ -48,15 +49,16 @@ class AnalyticsReportCsv
   def add_headers(csv)
     csv << HEADER_ROW
     csv << [
-      'Start Date',
+      'Start Date', '',
       I18n.t('reports.descriptions.start_date'),
-      *report_data.map(&:formatted_period_start_date),
+      *report_data.map(&:formatted_period_start_date)
     ]
   end
 
   def row(key)
     [
       template_csv.column[key][:header],
+      template_csv.column[key][:category],
       template_csv.column[key][:description],
       *csv_reports.map { |report| report.data_for(key) },
     ]

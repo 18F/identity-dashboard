@@ -256,10 +256,10 @@ describe 'reporting feature basics' do
           expect(response_headers['content-type']).to start_with('text/csv')
           csv_response = CSV.parse(body)
           expect(csv_response.length).to eq(45)
-          expect(csv_response[0]).to eq(['', 'Description',
+          expect(csv_response[0]).to eq(['', 'Category', 'Description',
                                          'Requested Month', 'Prior Month', 'Two Months Prior'])
           expect(csv_response[1]).to eq(
-            ['Start Date', 'First day of the reporting month', '2025-12-01', '', ''],
+            ['Start Date', '', 'First day of the reporting month', '2025-12-01', '', ''],
           )
         end
 
