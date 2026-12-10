@@ -42,23 +42,30 @@ RSpec.describe AnalyticsReportStorage::S3 do
     end
   end
 
-  describe '#folder_exist?' do
-    let(:test_prefix) { "random_prefix#{rand(10..1000)}" }
+  describe '#exist?' do
+    let(:test_key) { "random_key#{rand(10..1000)}" }
 
-    it 'lists at most one object under the prefix' do
-      expect(client_with_stubs).to receive(:list_objects_v2).with(
+    it 'calls head_object based on the config options' do
+      expect(client_with_stubs).to receive(:head_object).with(
         bucket: described_class.default_config[:bucket],
-        prefix: "#{described_class.default_config[:prefix]}/#{test_prefix}/",
-        max_keys: 1,
-      ).and_return(double(key_count: 1))
+        key: "#{described_class.default_config[:prefix]}/#{test_key}",
+      ).and_call_original
 
-      expect(described_class.new.folder_exist?(test_prefix)).to be(true)
+      expect(described_class.new.exist?(test_key)).to be(true)
     end
 
-    it 'is false when no object exists under the prefix' do
-      allow(client_with_stubs).to receive(:list_objects_v2).and_return(double(key_count: 0))
+    it 'is false when the object is missing' do
+      allow(client_with_stubs).to receive(:head_object).and_raise(s3_nosuchkey_error)
 
-      expect(described_class.new.folder_exist?(test_prefix)).to be(false)
+      expect(described_class.new.exist?(test_key)).to be(false)
+    end
+
+    it 'is false when S3 responds with NotFound' do
+      allow(client_with_stubs).to receive(:head_object).and_raise(
+        Aws::S3::Errors::NotFound.new('context', 'Not Found'),
+      )
+
+      expect(described_class.new.exist?(test_key)).to be(false)
     end
   end
 end
