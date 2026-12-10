@@ -39,13 +39,41 @@ class Analytic
   def months_ago(count)
     date_to_use = date if date_valid?
     date_to_use ||= Reports.available_dates([config]).last
-    result = Analytic.new
-    result.config = config
-    result.date = date_to_use.to_date - count.month
-    result
+    with_date(date_to_use.to_date - count.month)
+  end
+
+  # Every week that overlaps the chosen month, oldest first.
+  #
+  # A week is included when *any* of its days fall inside the month, so the first and last
+  # entries routinely start or end outside it. That is intentional: a partner asking for July
+  # should see the whole week containing July 1st, not a truncated version of it.
+  #
+  # @return [Array<Analytic>] one Analytic per week, dated to that week's start (Monday).
+  #   Empty when no valid month was chosen.
+  def weeks_in_month
+    return [] unless date_valid?
+
+    month_start = date.to_date.beginning_of_month
+    last_day_of_month = month_start.end_of_month
+    week_start = month_start.beginning_of_week
+
+    weeks = []
+    while week_start <= last_day_of_month
+      weeks << with_date(week_start)
+      week_start += 1.week
+    end
+    weeks
   end
 
   private
+
+  # @return [Analytic] a copy pointed at a different reporting period
+  def with_date(new_date)
+    result = Analytic.new
+    result.config = config
+    result.date = new_date
+    result
+  end
 
   def add_generic_error
     errors.add(:base, I18n.t('reports.errors.generic'))

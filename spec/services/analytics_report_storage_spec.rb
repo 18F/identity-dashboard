@@ -48,6 +48,9 @@ RSpec.describe AnalyticsReportStorage do
     describe '#fetch_week' do
       let(:real_issuer) { 'urn:gov:gsa:openidconnect.profiles:sp:sso:dol_test' }
       let(:weekly_report) { { 'issuer' => real_issuer, 'data' => { 'a_key' => 1 } } }
+      let(:weekly_folder) do
+        File.join(storage_root, described_class::REPORT_VERSION, '4388', 'weekly')
+      end
 
       before do
         FileUtils.cp(
@@ -57,7 +60,6 @@ RSpec.describe AnalyticsReportStorage do
       end
 
       it 'returns parsed JSON when a weekly report exists' do
-        weekly_folder = File.join(storage_root, described_class::REPORT_VERSION, '4388', 'weekly')
         FileUtils.mkdir_p(weekly_folder)
         File.write(File.join(weekly_folder, "#{test_date}.json"), weekly_report.to_json)
 
@@ -69,18 +71,92 @@ RSpec.describe AnalyticsReportStorage do
       end
 
       it 'returns an empty result when the weekly folder lacks the requested date' do
-        weekly_folder = File.join(storage_root, described_class::REPORT_VERSION, '4388', 'weekly')
         FileUtils.mkdir_p(weekly_folder)
         File.write(File.join(weekly_folder, '2024-01-01.json'), weekly_report.to_json)
 
         expect(described_class.fetch_week(real_issuer, test_date)).to eq({})
       end
 
-      it 'returns an empty result for an unmapped issuer without touching the backend' do
-        storage = described_class.new('fake', test_date)
-        expect(storage.backend).to_not receive(:exist?)
+      it 'does not query storage at all when the weekly folder is missing' do
+        storage = described_class.new(real_issuer, test_date)
+        # Warm the id map before setting the expectation, since that also uses #fetch
+        storage.weekly_reports?
+        expect(storage.backend).to_not receive(:fetch)
 
         expect(storage.fetch_week).to eq({})
+      end
+
+      it 'returns an empty result for an unmapped issuer without touching storage' do
+        storage = described_class.new('fake', test_date)
+        expect(storage.backend).to_not receive(:folder_exist?)
+
+        expect(storage.fetch_week).to eq({})
+      end
+    end
+
+    describe '#weekly_reports?' do
+      let(:real_issuer) { 'urn:gov:gsa:openidconnect.profiles:sp:sso:dol_test' }
+      let(:weekly_folder) do
+        File.join(storage_root, described_class::REPORT_VERSION, '4388', 'weekly')
+      end
+
+      before do
+        FileUtils.cp(
+          File.join(file_fixture_path, '..', 'reports', 'issuers_service_provider_id.json'),
+          storage_root,
+        )
+      end
+
+      it 'is true when the issuer has a weekly folder' do
+        FileUtils.mkdir_p(weekly_folder)
+
+        expect(described_class.weekly_reports?(real_issuer)).to be(true)
+      end
+
+      it 'is true even when the folder holds no report for the current month' do
+        FileUtils.mkdir_p(weekly_folder)
+        File.write(File.join(weekly_folder, '2024-01-01.json'), '{}')
+
+        expect(described_class.weekly_reports?(real_issuer)).to be(true)
+      end
+
+      it 'is false when the issuer has no weekly folder' do
+        expect(described_class.weekly_reports?(real_issuer)).to be(false)
+      end
+
+      it 'is false for an unmapped issuer' do
+        expect(described_class.weekly_reports?('fake')).to be(false)
+      end
+
+      it 'checks the folder once per issuer across instances' do
+        # The CSV export asks once per week in the month, so an uncached check would mean
+        # five or six identical lookups per export.
+        FileUtils.mkdir_p(weekly_folder)
+        mock_backend = instance_double(AnalyticsReportStorage::Disk)
+        allow(mock_backend).to receive(:fetch).with('issuers_service_provider_id.json')
+          .and_return(%({"#{real_issuer}": {"id": 4388}}))
+        allow(mock_backend).to receive(:folder_exist?).and_return(true)
+        allow(AnalyticsReportStorage::Disk).to receive(:new).and_return(mock_backend)
+        Rails.cache.delete 'analytics_issuer_to_id_map'
+
+        3.times { described_class.weekly_reports?(real_issuer) }
+
+        expect(mock_backend).to have_received(:folder_exist?).once
+      end
+
+      it 'caches per issuer rather than globally' do
+        mock_backend = instance_double(AnalyticsReportStorage::Disk)
+        allow(mock_backend).to receive(:fetch).with('issuers_service_provider_id.json')
+          .and_return(%({"#{real_issuer}": {"id": 4388}, "other:issuer": {"id": 1939}}))
+        allow(mock_backend).to receive(:folder_exist?)
+          .with("#{described_class::REPORT_VERSION}/4388/weekly").and_return(true)
+        allow(mock_backend).to receive(:folder_exist?)
+          .with("#{described_class::REPORT_VERSION}/1939/weekly").and_return(false)
+        allow(AnalyticsReportStorage::Disk).to receive(:new).and_return(mock_backend)
+        Rails.cache.delete 'analytics_issuer_to_id_map'
+
+        expect(described_class.weekly_reports?(real_issuer)).to be(true)
+        expect(described_class.weekly_reports?('other:issuer')).to be(false)
       end
     end
   end

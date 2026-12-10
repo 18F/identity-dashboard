@@ -18,6 +18,11 @@ class AnalyticsReportStorage
     new(issuer, date).fetch_week
   end
 
+  # @return [Boolean] whether this issuer publishes weekly reports at all
+  def self.weekly_reports?(issuer)
+    new(issuer).weekly_reports?
+  end
+
   def self.use_s3?
     S3.default_config[:bucket] && S3.default_config[:prefix]
   end
@@ -36,19 +41,28 @@ class AnalyticsReportStorage
   end
 
   # @return [Hash] parsed weekly report data, or an empty hash when none is available
+  #
+  # No per-week existence check: `backend.fetch` already yields '{}' for a missing key, so
+  # probing first would only add a round trip to every week that does have data. The folder
+  # gate below is the check that matters, since it is what spares the issuers that publish
+  # no weekly reports at all.
   def fetch_week
-    return {} unless week_available?
+    return {} unless weekly_reports?
 
     JSON.parse(backend.fetch(weekly_key))
   end
 
-  # @return [Boolean] whether a weekly report exists for this issuer and date
-  def week_available?
-    issuer_to_id_map[issuer].present? && backend.exist?(weekly_key)
-  end
+  # Most issuers have no weekly folder yet, so this is the gate that decides whether weekly
+  # reports are worth asking for at all. Cached per issuer because the answer is the same for
+  # every week in a month.
+  #
+  # @return [Boolean] whether this issuer has a weekly report folder
+  def weekly_reports?
+    return false if issuer_id.blank?
 
-  def time_interval
-    build_key(issuer, date).split('/')[1]
+    Rails.cache.fetch(weekly_folder_cache_key, expires_in: 1.hour) do
+      backend.folder_exist?(weekly_folder)
+    end
   end
 
   def all_issuers
@@ -65,8 +79,20 @@ class AnalyticsReportStorage
     "#{qualifier}/weekly/#{date}.json"
   end
 
+  def issuer_id
+    issuer_to_id_map[issuer]
+  end
+
+  def weekly_folder
+    "#{REPORT_VERSION}/#{issuer_id}/weekly"
+  end
+
+  def weekly_folder_cache_key
+    "analytics_weekly_folder_exists/#{issuer_id}"
+  end
+
   def weekly_key
-    "#{REPORT_VERSION}/#{build_weekly_key(issuer_to_id_map[issuer], date)}"
+    "#{REPORT_VERSION}/#{build_weekly_key(issuer_id, date)}"
   end
 
   def fetch_id_map
