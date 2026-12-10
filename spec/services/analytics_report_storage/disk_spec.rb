@@ -10,17 +10,21 @@ RSpec.describe AnalyticsReportStorage::Disk do
     end
   end
 
-  describe '#exist?' do
-    it 'is true for a file that is present' do
-      expect(described_class.new.exist?('4388/monthly/2025-12-01.json')).to be(true)
+  describe '#folder_exist?' do
+    it 'is true for a folder that is present' do
+      expect(described_class.new.folder_exist?('v2/4388/weekly')).to be(true)
     end
 
-    it 'is false for a file that is missing' do
-      expect(described_class.new.exist?('4388/weekly/2025-12-01.json')).to be(false)
+    it 'is false for an issuer with no weekly folder' do
+      expect(described_class.new.folder_exist?('v2/1939/weekly')).to be(false)
     end
 
-    it 'is false when the enclosing folder does not exist' do
-      expect(described_class.new.exist?('no-such-id/weekly/2025-12-01.json')).to be(false)
+    it 'is false for an unknown issuer' do
+      expect(described_class.new.folder_exist?('v2/no-such-id/weekly')).to be(false)
+    end
+
+    it 'is false when given a file rather than a folder' do
+      expect(described_class.new.folder_exist?('v2/4388/monthly/2025-12-01.json')).to be(false)
     end
   end
 end

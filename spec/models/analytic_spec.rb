@@ -116,4 +116,94 @@ RSpec.describe Analytic do
       end
     end
   end
+
+  describe '#weeks_in_month' do
+    # Each context below overrides this. July 2026 is the useful default: it starts on a
+    # Wednesday and ends on a Friday, so both boundary weeks hang outside the month.
+    let(:date) { '2026-07-01' }
+
+    before do
+      analytic.config = valid_service_provider
+      analytic.date = date
+    end
+
+    def week_dates(subject)
+      subject.weeks_in_month.map { |week| week.date.strftime('%F') }
+    end
+
+    context 'when the month starts and ends mid-week' do
+      let(:date) { '2026-07-01' }
+
+      it 'includes the weeks that only partly overlap the month' do
+        # 2026-07-01 is a Wednesday, so Week 1 starts in June.
+        # 2026-07-31 is a Friday, so Week 5 ends in August.
+        expect(week_dates(analytic)).to eq(
+          %w[2026-06-29 2026-07-06 2026-07-13 2026-07-20 2026-07-27],
+        )
+      end
+    end
+
+    context 'when the month starts on a Monday' do
+      let(:date) { '2025-12-01' }
+
+      it 'starts the first week on the first of the month' do
+        expect(week_dates(analytic)).to eq(
+          %w[2025-12-01 2025-12-08 2025-12-15 2025-12-22 2025-12-29],
+        )
+      end
+    end
+
+    context 'when the month starts on a Sunday' do
+      let(:date) { '2026-03-01' }
+
+      it 'includes the week starting the previous month and spans six weeks' do
+        # The worst case for a Monday-based week: a 31-day month starting on a Sunday
+        # overlaps six distinct weeks.
+        expect(week_dates(analytic)).to eq(
+          %w[2026-02-23 2026-03-02 2026-03-09 2026-03-16 2026-03-23 2026-03-30],
+        )
+      end
+    end
+
+    context 'when the month is February in a leap year' do
+      let(:date) { '2024-02-01' }
+
+      it 'includes every overlapping week' do
+        expect(week_dates(analytic)).to eq(
+          %w[2024-01-29 2024-02-05 2024-02-12 2024-02-19 2024-02-26],
+        )
+      end
+    end
+
+    context 'when any day of the month is given' do
+      let(:date) { '2026-07-17' }
+
+      it 'uses the weeks of the containing month' do
+        expect(week_dates(analytic)).to eq(
+          %w[2026-06-29 2026-07-06 2026-07-13 2026-07-20 2026-07-27],
+        )
+      end
+    end
+
+    context 'when the date is invalid' do
+      let(:date) { [nil, rand(1..10_000).to_s].sample }
+
+      it 'returns an empty list rather than guessing a month' do
+        expect(analytic.weeks_in_month).to eq([])
+      end
+    end
+
+    it 'retains the config on every week' do
+      expect(analytic.weeks_in_month.map(&:config).uniq).to eq([valid_service_provider])
+    end
+
+    it 'never includes a week with no day inside the month' do
+      month = Date.parse(date)
+
+      analytic.weeks_in_month.each do |week|
+        days = (week.date..(week.date + 6.days))
+        expect(days.any? { |day| day.month == month.month && day.year == month.year }).to be(true)
+      end
+    end
+  end
 end

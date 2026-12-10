@@ -25,10 +25,10 @@ class AnalyticsReportStorage
       '{}'
     end
 
-    # @param key [String] the relative file path. Example: '1234/weekly/2026-04-01.json'
-    # @return [Boolean] whether a report file is present at that path
-    def exist?(key)
-      File.exist?(root_path.join(key))
+    # @param key [String] the relative folder path. Example: 'v2/1234/weekly'
+    # @return [Boolean] whether that folder exists
+    def folder_exist?(key)
+      Dir.exist?(root_path.join(key))
     end
 
     private

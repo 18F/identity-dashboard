@@ -22,6 +22,57 @@ describe Reports do
       expect(subject.data['count_newly_proofed_users']).to eq(83)
       expect(subject.data['count_preverified_users']).to eq(20)
     end
+
+    it 'reads weekly data from the weekly folder' do
+      analytic = Analytic.new
+      analytic.config = build(
+        :service_provider, issuer: 'urn:gov:gsa:openidconnect.profiles:sp:sso:dol_test'
+      )
+      analytic.date = '2026-07-06'
+      subject = described_class.new(analytic, cadence: :weekly)
+
+      expect(subject.weekly?).to be(true)
+      expect(subject.time_interval_size).to eq('week')
+      expect(subject.formatted_period_start_date).to eq('2026-07-06')
+      expect(subject.data['count_active_users']).to eq(16209)
+    end
+
+    it 'keys weekly data by the start of the week, not the given day' do
+      analytic = Analytic.new
+      analytic.config = build(
+        :service_provider, issuer: 'urn:gov:gsa:openidconnect.profiles:sp:sso:dol_test'
+      )
+      # A Thursday inside the week starting 2026-07-06
+      analytic.date = '2026-07-09'
+      subject = described_class.new(analytic, cadence: :weekly)
+
+      expect(subject.formatted_period_start_date).to eq('2026-07-06')
+    end
+
+    it 'has no data when the issuer publishes no weekly report for that week' do
+      analytic = Analytic.new
+      analytic.config = build(
+        :service_provider, issuer: 'urn:gov:gsa:openidconnect.profiles:sp:sso:dol_test'
+      )
+      analytic.date = '2025-12-01'
+      subject = described_class.new(analytic, cadence: :weekly)
+
+      expect(subject.has_raw_data?).to be(false)
+      expect(subject.data).to eq({})
+    end
+
+    it 'has no data when the issuer has no weekly folder at all' do
+      analytic = Analytic.new
+      # 1939 has monthly reports but no weekly folder
+      analytic.config = build(
+        :service_provider, issuer: 'urn:gov:gsa:openidconnect.profiles:sp:sso:gsa:jonathan_demo'
+      )
+      analytic.date = '2026-04-01'
+      subject = described_class.new(analytic, cadence: :weekly)
+
+      expect(subject.has_raw_data?).to be(false)
+      expect(subject.data).to eq({})
+    end
   end
 
   describe '.available_dates' do

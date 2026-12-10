@@ -14,7 +14,7 @@ class AnalyticsController < ApplicationController # :nodoc:
         flash[:error] = I18n.t('reports.errors.no_team') if @application_count.zero?
       end
       format.csv do
-        report = AnalyticsReportCsv.new(*three_months_of_reports)
+        report = AnalyticsReportCsv.new(*three_months_of_reports, weekly: weekly_reports)
 
         track_report_exported
         send_data report.report_data_csv, filename: report.filename
@@ -129,5 +129,23 @@ class AnalyticsController < ApplicationController # :nodoc:
       Reports.new(analytic.months_ago(1)),
       Reports.new(analytic.months_ago(2)),
     ]
+  end
+
+  # One report per week overlapping the requested month, but only for issuers that publish
+  # weekly reports at all. Most do not yet, and for those this costs a single cached folder
+  # lookup and no per-week work. Only built for CSV exports, never for the HTML page.
+  def weekly_reports
+    @weekly_reports ||= if weekly_reports_available?
+                          analytic.weeks_in_month.map do |week|
+                            Reports.new(week, cadence: :weekly)
+                          end
+                        else
+                          []
+                        end
+  end
+
+  def weekly_reports_available?
+    analytic.config.present? &&
+      AnalyticsReportStorage.weekly_reports?(analytic.config.issuer)
   end
 end

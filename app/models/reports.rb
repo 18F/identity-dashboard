@@ -55,19 +55,25 @@ class Reports
   end
   private_class_method :start_date_for
 
-  def initialize(analytic)
+  # @param analytic [Analytic] the user's chosen service provider and reporting period
+  # @param cadence [Symbol] :monthly for a calendar month, :weekly for the week containing
+  #   the analytic's date. Weekly reports are only published for some issuers, so a weekly
+  #   instance may legitimately have no data.
+  def initialize(analytic, cadence: :monthly)
+    @cadence = cadence
     @issuer = analytic.config&.issuer
     @chosen_date = analytic.date.to_datetime if analytic.date_valid?
     @chosen_date ||= DateTime.now
-    @storage = AnalyticsReportStorage.new(issuer, chosen_date_as_string)
-    @raw_data = unwrap(@storage.fetch)
+    @storage = AnalyticsReportStorage.new(issuer, period_start_as_string)
+    @raw_data = unwrap(weekly? ? @storage.fetch_week : @storage.fetch)
+  end
+
+  def weekly?
+    @cadence == :weekly
   end
 
   def time_interval_size
-    return 'month' if @storage.time_interval == 'monthly'
-    return 'week' if @storage.time_interval == 'weekly'
-
-    raise ArgumentError
+    weekly? ? 'week' : 'month'
   end
 
   def data
@@ -139,8 +145,10 @@ class Reports
     @report_information || @raw_data['report_information']
   end
 
-  def chosen_date_as_string
-    chosen_date.beginning_of_month.strftime('%F')
+  # Weekly reports are keyed by the Monday that starts the week; monthly reports by the 1st.
+  def period_start_as_string
+    period_start = weekly? ? chosen_date.beginning_of_week : chosen_date.beginning_of_month
+    period_start.strftime('%F')
   end
 
   # Unwrap nested arrays from report JSON:

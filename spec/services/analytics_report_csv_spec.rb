@@ -22,10 +22,10 @@ class MockAnalytic
   end
 end
 
-def mock_report_identity(file_name)
+def mock_report_identity(file_name, cadence: :monthly)
   test_data = JSON.parse(File.read(file_name))
 
-  Reports.new(MockAnalytic.new(test_data))
+  Reports.new(MockAnalytic.new(test_data), cadence:)
 end
 
 describe AnalyticsReportCsv do
@@ -44,11 +44,22 @@ describe AnalyticsReportCsv do
       'spec/fixtures/reports/v2/4388/monthly/2026-07-01.json',
     )
   end
+  # The weeks overlapping July 2026. The first starts in June, which is the boundary case we
+  # care about: it still gets a column and still carries its full seven days of data.
+  let(:july_weekly_reports) do
+    %w[2026-06-29 2026-07-06 2026-07-13 2026-07-20 2026-07-27].map do |week_start|
+      mock_report_identity(
+        "spec/fixtures/reports/v2/4388/weekly/#{week_start}.json",
+        cadence: :weekly,
+      )
+    end
+  end
 
   let(:subject) { described_class.new(july_report, june_report, may_report) }
 
   before do
     Rails.cache.delete('analytics_issuer_to_id_map')
+    Rails.cache.delete('analytics_weekly_folder_exists/4388')
   end
 
   describe '#report_data_csv' do
@@ -59,7 +70,7 @@ describe AnalyticsReportCsv do
       expect(csv.length).to eq(45)
       expect(csv[0]).to eq(['', 'Description',
                             'Requested Month', 'Prior Month', 'Two Months Prior'])
-      expect(csv[1]).to eq(['Start Date', 'First day of the reporting month',
+      expect(csv[1]).to eq(['Start Date', 'First day of the reporting period',
                             '2026-07-01', '2026-06-01', '2026-05-01'])
       expect(csv[2]).to eq(
         [
@@ -81,6 +92,82 @@ describe AnalyticsReportCsv do
         ['SMS', 'Proportion of successful authentications using SMS',
          '0.3777', '0.3826', '0.3788'],
       )
+    end
+
+    context 'with weekly reports' do
+      let(:subject) do
+        described_class.new(july_report, june_report, may_report, weekly: july_weekly_reports)
+      end
+
+      it 'appends a numbered column for every week overlapping the month' do
+        csv = CSV.parse(exported_csv)
+
+        expect(csv[0]).to eq(['', 'Description',
+                              'Requested Month', 'Prior Month', 'Two Months Prior',
+                              'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'])
+      end
+
+      it 'uses each week start date for the Start Date row' do
+        csv = CSV.parse(exported_csv)
+
+        expect(csv[1]).to eq(['Start Date', 'First day of the reporting period',
+                              '2026-07-01', '2026-06-01', '2026-05-01',
+                              '2026-06-29', '2026-07-06', '2026-07-13',
+                              '2026-07-20', '2026-07-27'])
+      end
+
+      it 'reports a full week of data for a week that only partly falls in the month' do
+        csv = CSV.parse(exported_csv)
+
+        # Week 1 starts 2026-06-29, so only July 1st-5th fall inside the requested month.
+        # The column still carries all seven days.
+        expect(csv[2]).to eq(
+          [
+            'Number of Users Who Accessed Your Services',
+            'Total number of users that accessed services via Login.gov',
+            '73679', '62232', '51881',
+            '12525', '16209', '15473', '13999', '16946'
+          ],
+        )
+      end
+
+      it 'keeps the row count unchanged' do
+        expect(CSV.parse(exported_csv).length).to eq(45)
+      end
+
+      context 'when fewer than three months are passed in' do
+        let(:subject) { described_class.new(july_report, weekly: july_weekly_reports) }
+
+        it 'pads the missing month columns so the weeks stay under their headers' do
+          csv = CSV.parse(exported_csv)
+
+          expect(csv[0]).to eq(['', 'Description',
+                                'Requested Month', 'Prior Month', 'Two Months Prior',
+                                'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'])
+          expect(csv[1]).to eq(['Start Date', 'First day of the reporting period',
+                                '2026-07-01', '', '',
+                                '2026-06-29', '2026-07-06', '2026-07-13',
+                                '2026-07-20', '2026-07-27'])
+        end
+      end
+    end
+
+    context 'when no week has any data' do
+      let(:empty_weeks) do
+        Array.new(5) { Reports.new(Analytic.new, cadence: :weekly) }
+      end
+      let(:subject) do
+        described_class.new(july_report, june_report, may_report, weekly: empty_weeks)
+      end
+
+      it 'omits the weekly columns entirely' do
+        csv = CSV.parse(exported_csv)
+
+        expect(csv[0]).to eq(['', 'Description',
+                              'Requested Month', 'Prior Month', 'Two Months Prior'])
+        expect(csv[1]).to eq(['Start Date', 'First day of the reporting period',
+                              '2026-07-01', '2026-06-01', '2026-05-01'])
+      end
     end
 
     context 'when a metric has no description' do
@@ -116,7 +203,7 @@ reports: { descriptions: { count_active_users: nil } })
         expect(csv.length).to eq(45)
         # This currently does not change the headers. We could, but I'm skipping it for now for
         # YAGNI reasons
-        expect(csv[1]).to eq(['Start Date', 'First day of the reporting month',
+        expect(csv[1]).to eq(['Start Date', 'First day of the reporting period',
                               '2026-07-01'])
         expect(csv[6]).to eq(
           [
