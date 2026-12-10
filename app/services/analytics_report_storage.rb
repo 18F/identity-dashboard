@@ -12,6 +12,12 @@ class AnalyticsReportStorage
     new(issuer, date).fetch
   end
 
+  # Fetches weekly report data when it exists for the issuer and date.
+  # @return [Hash] parsed report data, or an empty hash when no weekly report is available
+  def self.fetch_week(issuer, date)
+    new(issuer, date).fetch_week
+  end
+
   def self.use_s3?
     S3.default_config[:bucket] && S3.default_config[:prefix]
   end
@@ -29,6 +35,18 @@ class AnalyticsReportStorage
     JSON.parse(backend.fetch("#{REPORT_VERSION}/#{build_key(issuer_to_id_map[issuer], date)}"))
   end
 
+  # @return [Hash] parsed weekly report data, or an empty hash when none is available
+  def fetch_week
+    return {} unless week_available?
+
+    JSON.parse(backend.fetch(weekly_key))
+  end
+
+  # @return [Boolean] whether a weekly report exists for this issuer and date
+  def week_available?
+    issuer_to_id_map[issuer].present? && backend.exist?(weekly_key)
+  end
+
   def time_interval
     build_key(issuer, date).split('/')[1]
   end
@@ -41,6 +59,14 @@ class AnalyticsReportStorage
 
   def build_key(qualifier, date)
     "#{qualifier}/monthly/#{date}.json"
+  end
+
+  def build_weekly_key(qualifier, date)
+    "#{qualifier}/weekly/#{date}.json"
+  end
+
+  def weekly_key
+    "#{REPORT_VERSION}/#{build_weekly_key(issuer_to_id_map[issuer], date)}"
   end
 
   def fetch_id_map

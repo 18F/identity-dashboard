@@ -25,6 +25,18 @@ class AnalyticsReportStorage
       '{}'
     end
 
+    # @param key [String] example: '1234/weekly/2026-04-01.json'
+    # @return [Boolean] whether an object is present at that key
+    def exist?(key)
+      s3_client.head_object(
+        bucket: service_config[:bucket],
+        key: "#{service_config[:prefix]}/#{key}",
+      )
+      true
+    rescue Aws::S3::Errors::NoSuchKey, Aws::S3::Errors::NotFound
+      false
+    end
+
     private
 
     def s3_client

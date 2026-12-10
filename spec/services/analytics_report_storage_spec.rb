@@ -44,6 +44,45 @@ RSpec.describe AnalyticsReportStorage do
         expect(described_class.fetch('fake', test_date)).to eq({})
       end
     end
+
+    describe '#fetch_week' do
+      let(:real_issuer) { 'urn:gov:gsa:openidconnect.profiles:sp:sso:dol_test' }
+      let(:weekly_report) { { 'issuer' => real_issuer, 'data' => { 'a_key' => 1 } } }
+
+      before do
+        FileUtils.cp(
+          File.join(file_fixture_path, '..', 'reports', 'issuers_service_provider_id.json'),
+          storage_root,
+        )
+      end
+
+      it 'returns parsed JSON when a weekly report exists' do
+        weekly_folder = File.join(storage_root, described_class::REPORT_VERSION, '4388', 'weekly')
+        FileUtils.mkdir_p(weekly_folder)
+        File.write(File.join(weekly_folder, "#{test_date}.json"), weekly_report.to_json)
+
+        expect(described_class.fetch_week(real_issuer, test_date)).to eq(weekly_report)
+      end
+
+      it 'returns an empty result when the weekly folder is missing' do
+        expect(described_class.fetch_week(real_issuer, test_date)).to eq({})
+      end
+
+      it 'returns an empty result when the weekly folder lacks the requested date' do
+        weekly_folder = File.join(storage_root, described_class::REPORT_VERSION, '4388', 'weekly')
+        FileUtils.mkdir_p(weekly_folder)
+        File.write(File.join(weekly_folder, '2024-01-01.json'), weekly_report.to_json)
+
+        expect(described_class.fetch_week(real_issuer, test_date)).to eq({})
+      end
+
+      it 'returns an empty result for an unmapped issuer without touching the backend' do
+        storage = described_class.new('fake', test_date)
+        expect(storage.backend).to_not receive(:exist?)
+
+        expect(storage.fetch_week).to eq({})
+      end
+    end
   end
 
   describe 'S3 storage' do

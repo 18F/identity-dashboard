@@ -41,4 +41,31 @@ RSpec.describe AnalyticsReportStorage::S3 do
       end
     end
   end
+
+  describe '#exist?' do
+    let(:test_key) { "random_key#{rand(10..1000)}" }
+
+    it 'calls head_object based on the config options' do
+      expect(client_with_stubs).to receive(:head_object).with(
+        bucket: described_class.default_config[:bucket],
+        key: "#{described_class.default_config[:prefix]}/#{test_key}",
+      ).and_call_original
+
+      expect(described_class.new.exist?(test_key)).to be(true)
+    end
+
+    it 'is false when the object is missing' do
+      allow(client_with_stubs).to receive(:head_object).and_raise(s3_nosuchkey_error)
+
+      expect(described_class.new.exist?(test_key)).to be(false)
+    end
+
+    it 'is false when S3 responds with NotFound' do
+      allow(client_with_stubs).to receive(:head_object).and_raise(
+        Aws::S3::Errors::NotFound.new('context', 'Not Found'),
+      )
+
+      expect(described_class.new.exist?(test_key)).to be(false)
+    end
+  end
 end
