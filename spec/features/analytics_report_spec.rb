@@ -240,7 +240,7 @@ describe 'reporting feature basics' do
           end
 
           it 'displays additional data' do
-            expect(page).to have_content(/successful authentications\s*1,029/i)
+            expect(page).to have_content(/successful authentications\s*1,501/i)
           end
         end
 

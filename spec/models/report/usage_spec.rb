@@ -15,6 +15,7 @@ describe Report::Usage do
         'count_active_users' => rand(1..1000),
         'count_newly_created_accounts' => rand(1..1000),
         'count_auth_successful' => rand(1..1000),
+        'count_authentications' => rand(1..1000),
         'count_newly_proofed_users' => rand(1..1000),
         'count_preverified_users' => rand(1..1000),
         # A valid key that does not count toward usage or IdV
@@ -27,7 +28,7 @@ describe Report::Usage do
     end
 
     it 'returns #succesful_auths' do
-      expect(subject.successful_auths).to eq(test_data['count_auth_successful'])
+      expect(subject.all_authentications).to eq(test_data['count_authentications'])
     end
 
     it 'returns an #overall_chart' do
@@ -119,6 +120,7 @@ describe Report::Usage do
         'count_newly_created_accounts' => nil,
         'count_existing_accounts' => nil,
         'count_auth_successful' => nil,
+        'count_authentications' => nil,
         # A valid key that does not count toward usage
         'count_inauthentic_doc' => rand(1..1000),
       }
@@ -148,6 +150,7 @@ describe Report::Usage do
         'count_newly_created_accounts' => 0,
         'count_existing_accounts' => 0,
         'count_auth_successful' => 0,
+        'count_authentications' => 0,
         'count_newly_proofed_users' => 0,
         'count_preverified_users' => 0,
         # A valid key that does not count toward usage
@@ -159,8 +162,8 @@ describe Report::Usage do
       expect(subject.total).to be(0)
     end
 
-    it 'returns zero #successful_auths' do
-      expect(subject.successful_auths).to be(0)
+    it 'returns zero #all_authentications' do
+      expect(subject.all_authentications).to be(0)
     end
 
     it 'returns a zeroed #overall_chart' do
