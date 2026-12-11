@@ -44,13 +44,12 @@ Rails.application.configure do # rubocop:disable Metrics/BlockLength
   # Store text SVG's as binary because the portal will always serve them in an <img> element
   config.active_storage.content_types_to_serve_as_binary -= ['image/svg+xml']
 
-  # Don't care if the mailer can't send.
-  # config.action_mailer.raise_delivery_errors = false
-
   # Make template changes take effect immediately.
   config.action_mailer.perform_caching = false
-  config.action_mailer.delivery_method = :test
+  config.action_mailer.delivery_method = IdentityConfig.store.development_mailer_deliver_method
   config.action_mailer.raise_delivery_errors = true
+  config.action_mailer.show_previews = true
+  config.action_mailer.preview_paths << Rails.root.join('spec/mailers/previews').to_s
 
   # Set localhost to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: 'localhost', port: 3001 }

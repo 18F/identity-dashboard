@@ -9,6 +9,8 @@ gem 'acts_as_paranoid'
 gem 'autoprefixer-rails', '~> 10.1'
 gem 'aws-sdk-core', '>= 3.188.0'
 gem 'aws-sdk-s3', '>= 1.208.0', require: false
+# 1.93 is the newest SES gem that still runs on the locked aws-sdk-core.
+gem 'aws-sdk-ses', '~> 1.93.0', require: false
 gem 'browser'
 gem 'bundler'
 gem 'chartkick', '~> 5.2'
