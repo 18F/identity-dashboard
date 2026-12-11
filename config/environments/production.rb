@@ -74,7 +74,7 @@ Rails.application.configure do # rubocop:disable Metrics/BlockLength
                                            :ses
                                          end
   config.action_mailer.default_url_options = {
-    host: IdentityConfig.store.mailer_domain,
+    host: IdentityConfig.store.mailer_domain, protocol: 'https'
   }
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
