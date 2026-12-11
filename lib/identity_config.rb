@@ -14,6 +14,7 @@ class IdentityConfig
       config.add(:aws_region, type: :string)
       config.add(:aws_logo_bucket, type: :string)
       config.add(:aws_reports_bucket, type: :string)
+      config.add(:aws_ses_client_pool_size, type: :integer)
       # The `aws_reports_path` value has to agree with what the reports team and platform team set
       config.add(:aws_reports_path, type: :string, allow_nil: true)
       config.add(:db_pool, type: :integer)
@@ -29,6 +30,17 @@ class IdentityConfig
       # requiring a new S3 bucket. In production, it should not be set.
       config.add(:local_reports_folder, type: :string, allow_nil: true)
       config.add(:mailer_domain, type: :string)
+      # :test keeps mail in ActionMailer::Base.deliveries. :ses sends through AWS SES.
+      config.add(:development_mailer_deliver_method, type: :symbol, enum: [:test, :ses])
+      # Production sends through SES unless this is true. Other environments default to true.
+      config.add(:disable_email_sending, type: :boolean)
+      config.add(:email_from, type: :string)
+      config.add(:email_from_display_name, type: :string)
+      # Empty delivers to every recipient. Otherwise each entry is a domain
+      # (gsa.gov) or one full address (qa-tester@example.com).
+      config.add(:email_recipient_allowlist, type: :comma_separated_string_list)
+      # Optional SES configuration set. Blank sends without one.
+      config.add(:ses_configuration_set_name, type: :string)
       config.add(:newrelic_license_key, type: :string)
       config.add(:prod_like_env, type: :boolean)
       config.add(:post_logout_redirect_uri, type: :string)

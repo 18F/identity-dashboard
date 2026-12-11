@@ -20,6 +20,8 @@ production:
   idp_sp_url:  ['env', 'IDP_SP_URL']
   idp_url:  ['env', 'IDP_URL']
   mailer_domain: ['env','MAILER_DOMAIN']
+  # Review apps boot as production. Keep mail from leaving the app.
+  disable_email_sending: true
   post_logout_redirect_uri:  ['env', 'POST_LOGOUT_URL']
   saml_sp_issuer:   ['env', 'SAML_SP_ISSUER']
   saml_sp_private_key_password: 'foobar'
