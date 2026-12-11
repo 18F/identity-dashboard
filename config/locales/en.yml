@@ -5,6 +5,10 @@ en:
     attributes:
       wizard_step:
         group_id: "Team"
+  test_mailer:
+    test_email:
+      subject: Login.gov Partner Portal test email
+      body: This is a test email from the Login.gov Partner Portal. SES delivery is working.
   errors:
     not_authorized: You are not authorized to perform this action.
     zendesk:

@@ -8,11 +8,21 @@ auto_account_creation_tlds: '.gov,.mil'
 aws_region: us-west-2
 aws_logo_bucket: changeme
 aws_reports_bucket: changeme
+aws_ses_client_pool_size: 5
 certificate_expiration_warning_period: '60'
 db_pool: '5'
 devise_timeout_minutes: '15'
 dp_reaping_frequency: '10'
 event_log_filename: 'events.log'
+# test keeps messages in ActionMailer::Base.deliveries. Set to ses to send through AWS SES.
+development_mailer_deliver_method: test
+# Production overrides this to false. Review apps keep it true so they do not send mail.
+disable_email_sending: true
+email_from: partners@login.gov
+email_from_display_name: Login.gov Partner Portal
+# Empty delivers to every recipient. A comma-separated list restricts delivery
+# to those domains and full addresses. Example: gsa.gov,qa-tester@example.com
+email_recipient_allowlist: ''
 newrelic_license_key: changeme
 prod_like_env: false
 rack_timeout_service_timeout_seconds: '15'
@@ -25,6 +35,8 @@ salesforce_consumer_key: ''
 salesforce_consumer_secret: ''
 salesforce_instance_url: ''
 secret_key_base: changeme
+# Leave blank until an SES configuration set exists. Mail still sends without one.
+ses_configuration_set_name: ''
 serve_static_files: 'false'
 users_per_page: 100
 
@@ -43,6 +55,7 @@ development:
   prod_like_env: false
 production:
   dashboard_api_token: changeme
+  disable_email_sending: false
   idp_sp_url: changeme
   idp_url: changeme
   mailer_domain: changeme
