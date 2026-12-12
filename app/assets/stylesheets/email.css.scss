@@ -1,0 +1,83 @@
+@use 'uswds-core' as *;
+
+$body-background: #ebf3fa;
+$card-background: color('white');
+$body-color: color('base');
+$heading-color: color('base-darkest');
+$link-color: #0071bb;
+$hr-color: color('primary-lighter');
+$portal-name-color: color('base-darkest');
+
+.body {
+  background-color: $body-background;
+  color: $body-color;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.container {
+  background-color: $card-background;
+  border-radius: 5px;
+  margin: 0 auto;
+  width: 580px;
+}
+
+.float-center {
+  float: none;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.columns {
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+h1 {
+  color: $heading-color;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0 0 16px;
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+a {
+  color: $link-color;
+  text-decoration: underline;
+}
+
+.portal-name {
+  color: $portal-name-color;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 8px 0 0;
+}
+
+.hr {
+  border-bottom: 2px solid $hr-color;
+  margin: 10px auto;
+}
+
+.s10 {
+  font-size: 10px;
+  line-height: 10px;
+}
+
+.s30 {
+  font-size: 30px;
+  line-height: 30px;
+}
+
+.s60 {
+  font-size: 60px;
+  line-height: 60px;
+}
