@@ -10,8 +10,8 @@ module Report
       data['count_active_users'].presence
     end
 
-    def successful_auths
-      data['count_auth_successful'].presence
+    def all_authentications
+      data['count_authentications'].presence
     end
 
     def idv_chart
