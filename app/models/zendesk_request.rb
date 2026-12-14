@@ -211,7 +211,7 @@ class ZendeskRequest
     end
 
     if ticket_id(response).present?
-      I18n.t('service_provider_form.zendesk_ticket.ticket_created', id:)
+      I18n.t('service_provider_form.zendesk_ticket.ticket_created', id: ticket_id(response))
     else
       I18n.t('service_provider_form.zendesk_ticket.ticket_unkonwn')
     end
