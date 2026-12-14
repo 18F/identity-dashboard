@@ -1,19 +1,4 @@
 GIT
-  remote: https://github.com/teamcapybara/capybara.git
-  revision: 0a1a87bbcee0b1380e3aa547cabc062e35946fdb
-  ref: refs/pull/2868/head
-  specs:
-    capybara (3.40.0)
-      addressable
-      matrix
-      mini_mime (>= 0.1.3)
-      nokogiri (~> 1.11)
-      rack (>= 1.6.0)
-      rack-test (>= 0.6.3)
-      regexp_parser (>= 1.5, < 3.0)
-      xpath (~> 3.2)
-
-GIT
   remote: https://github.com/18F/identity-hostdata.git
   revision: 9ca068367233766b6709a724fa09cba8409a1a11
   tag: v4.4.2
@@ -65,6 +50,22 @@ GIT
       jwt (~> 2.2)
       multi_json (~> 1.14)
       omniauth (~> 2.0)
+
+GIT
+  remote: https://github.com/teamcapybara/capybara.git
+  revision: 2171fc39b83c8711bd7d9db84785e729f4c5f466
+  ref: 2171fc39b83c8711bd7d9db84785e729f4c5f466
+  branch: master
+  specs:
+    capybara (3.40.0)
+      addressable
+      matrix
+      mini_mime (>= 0.1.3)
+      nokogiri (~> 1.11)
+      rack (>= 1.6.0)
+      rack-test (>= 0.6.3)
+      regexp_parser (>= 1.5, < 3.0)
+      xpath (~> 3.2)
 
 GEM
   remote: https://rubygems.org/

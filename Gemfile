@@ -88,7 +88,9 @@ end
 
 group :test do
   gem 'axe-core-rspec', '~> 4.2'
-  gem 'capybara', git: 'git@github.com:teamcapybara/capybara.git', ref: 'refs/pull/2868/head'
+  gem 'capybara', git: 'https://github.com/teamcapybara/capybara.git',
+                  branch: 'master',
+                  ref: '2171fc39b83c8711bd7d9db84785e729f4c5f466'
   gem 'fakefs', require: 'fakefs/safe'
   gem 'rack_session_access'
   gem 'rails-controller-testing', '>= 1.0.5'
