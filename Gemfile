@@ -20,9 +20,9 @@ gem 'devise', '~> 5.0.4'
 gem 'dotenv-rails', '~> 2.8', '>= 2.8.1'
 gem 'enum_help'
 gem 'faraday', '>= 2.14.3'
-gem 'identity-hostdata', git: 'https://github.com/18F/identity-hostdata.git', tag: 'v4.4.2'
-gem 'identity-logging', git: 'https://github.com/18f/identity-logging.git', tag: 'v0.1.0'
-gem 'identity_validations', git: 'https://github.com/18f/identity-validations.git', tag: 'v0.9.1'
+gem 'identity-hostdata', github: '18F/identity-hostdata', tag: 'v4.4.2'
+gem 'identity-logging', github: '18f/identity-logging', tag: 'v0.1.0'
+gem 'identity_validations', github: '18f/identity-validations', tag: 'v0.9.1'
 gem 'jsbundling-rails', '>= 1.2.2'
 gem 'json-jwt', '>= 1.15.3'
 gem 'jwt'
@@ -31,8 +31,7 @@ gem 'lru_redux'
 gem 'minitar', '~> 1.1'
 gem 'newrelic_rpm', '>= 6.14.0'
 gem 'nokogiri', '~> 1.19.4'
-gem 'omniauth_login_dot_gov', git: 'https://github.com/18f/omniauth_login_dot_gov.git',
-                              branch: 'main'
+gem 'omniauth_login_dot_gov', github: '18f/omniauth_login_dot_gov', branch: 'main'
 gem 'omniauth-rails_csrf_protection', '>= 2.0.0'
 gem 'paper_trail', '~>17'
 gem 'pg'
@@ -88,8 +87,7 @@ end
 
 group :test do
   gem 'axe-core-rspec', '~> 4.2'
-  gem 'capybara', git: 'https://github.com/teamcapybara/capybara.git',
-                  branch: 'master',
+  gem 'capybara', github: 'teamcapybara/capybara', branch: 'master',
                   ref: '2171fc39b83c8711bd7d9db84785e729f4c5f466'
   gem 'fakefs', require: 'fakefs/safe'
   gem 'rack_session_access'
