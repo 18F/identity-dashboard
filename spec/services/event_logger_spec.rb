@@ -430,16 +430,21 @@ RSpec.describe EventLogger do
 
   describe '#zendesk_response' do
     let(:name) { 'partner_portal_zendesk_response' }
+    let(:expected_url) { "https://localhost/service_provider/#{rand(10..1000)}" }
+    let(:zendesk_request) { ZendeskRequest.new(user, expected_url, sp) }
 
     it 'logs a succcess' do
       expect(logger).to receive(:info) do |data|
         obj = JSON.parse(data)
         expect(obj).to include(
-          crud_properties(event_properties: { status: 'success' }, name:).deep_stringify_keys,
+          crud_properties(event_properties: {
+            portal_url: expected_url, status: 'success'
+          }, name:).deep_stringify_keys,
         )
       end
-      log.zendesk_response({ status: 'success', ticket_id: 1234 })
+      log.zendesk_response(zendesk_request, { status: 'success', ticket_id: 1234 })
     end
+
     it 'logs errors' do
       # Set up the error object
       error_mock = instance_double(ZendeskErrors)
@@ -453,13 +458,14 @@ RSpec.describe EventLogger do
         obj = JSON.parse(data)
         expect(obj).to include(crud_properties(event_properties: {
           status: 'error',
+          portal_url: expected_url,
           errors: {
             unrecoverable_errors: expected_unrecoverable_errors,
             user_facing_errors: expected_user_facing_errors,
           },
         }, name:).deep_stringify_keys)
       end
-      log.zendesk_response({ status: :error, errors: error_mock })
+      log.zendesk_response(zendesk_request, { status: :error, errors: error_mock })
     end
   end
 

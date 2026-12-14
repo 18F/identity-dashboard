@@ -56,6 +56,7 @@ RSpec.describe PromotionRequestsController do
         expect(request_mock).to receive(:create_ticket)
           .with(no_args)
           .and_return({ status: :success, ticket_id: expected_ticket_id })
+        allow(request_mock).to receive(:portal_url)
 
         post :create, params: test_params
 
@@ -75,6 +76,7 @@ RSpec.describe PromotionRequestsController do
             status: :error,
             errors: ZendeskErrors.new([{ 'description' => 'Application URL: is invalid' }]),
           })
+        allow(request_mock).to receive(:portal_url)
 
         post :create, params: test_params
 
