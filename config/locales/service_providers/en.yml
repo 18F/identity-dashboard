@@ -141,6 +141,9 @@ en:
         hint_html: "The phone number and email of the application's help desk"
       ial_option_1: ial1
       ial_option_2: idv
+      suspended_warning: You may need to check your email for further instructions.
+      ticket_created: Ticket %{id} has been created on your behalf.
+      ticket_unknown: A ticket has been created on your behalf. Please check your email.
     title:
       acs_url: Assertion consumer service URL
       app_name: App name
