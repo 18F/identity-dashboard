@@ -14,6 +14,7 @@ RSpec.describe PromotionRequestsController do
      { id: 23180053076628, value: sp.issuer },
      { id: 20697165967508, value: false }, { id: 4417169610388, value: 'new_integration' },
      { id: 4418367585684, value: 'on' },
+     { id: 47413067795604, value: 'on' },
      { id: 4417494977300, value: sp.ial == 1 ? 'ial1' : 'idv' },
      { id: 4417940288916, value: nil },
      { id: 14323206118676, value: nil },
@@ -25,7 +26,7 @@ RSpec.describe PromotionRequestsController do
      { id: 4417948190868, value: nil },
      { id: 14326923502100, value: nil },
      { id: 4417940248340, value: nil },
-     { id: 4417948129556, value: service_provider_url(sp) }]
+     { id: 4417948129556, value: service_provider_url(sp).sub('http', 'https') }]
   end
   let(:expected_request) do
     {

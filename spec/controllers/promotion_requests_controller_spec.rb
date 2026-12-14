@@ -33,7 +33,7 @@ RSpec.describe PromotionRequestsController do
 
       expect(flash[:success]).to include("Ticket ##{expected_ticket_id}")
       expect(flash[:success]).to include(
-        "has been created on your behalf, replies will be sent to #{user.email}.",
+        "has been created on your behalf. Messages and replies will be sent to #{user.email}.",
       )
     end
 
@@ -53,18 +53,21 @@ RSpec.describe PromotionRequestsController do
       end
 
       it 'can redirect with a success response' do
+        expected_message = "Ticket ##{rand(10..1000)} has been created on your behalf."
         expect(request_mock).to receive(:create_ticket)
           .with(no_args)
-          .and_return({ status: :success, ticket_id: expected_ticket_id })
+          .and_return({ status: :success,
+                        ticket_id: expected_ticket_id,
+                        ticket_message: expected_message })
 
         post :create, params: test_params
 
         expect(response).to have_http_status(:found)
         expect(redirect_to_url).to eq(service_provider_url(sp))
 
-        expect(flash[:success]).to include("Ticket ##{expected_ticket_id}")
+        expect(flash[:success]).to include(expected_message)
         expect(flash[:success]).to include(
-          "has been created on your behalf, replies will be sent to #{user.email}.",
+          "has been created on your behalf. Messages and replies will be sent to #{user.email}.",
         )
       end
 
