@@ -1,5 +1,5 @@
 GIT
-  remote: git@github.com:teamcapybara/capybara.git
+  remote: https://github.com/teamcapybara/capybara.git
   revision: 0a1a87bbcee0b1380e3aa547cabc062e35946fdb
   ref: refs/pull/2868/head
   specs:
