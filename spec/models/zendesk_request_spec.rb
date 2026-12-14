@@ -5,10 +5,10 @@ describe ZendeskRequest do
   let(:user) { build(:user) }
   let(:sp) { create(:service_provider, :ready_to_activate_ial_1) }
   let(:portal_url) { "https://portal.invalid.identitysandbox.gov/service_providers/#{rand(10..1000)}" }
-  let(:zendesk_request) { ZendeskRequest.new(user, portal_url, sp) }
+  let(:zendesk_request) { described_class.new(user, portal_url, sp) }
   let(:faraday_stubs) { Faraday::Adapter::Test::Stubs.new }
   let(:stubbed_connection) do
-    Faraday.new(url: ZendeskRequest::ZENDESK_BASE_URL) { |b| b.adapter(:test, faraday_stubs) }
+    Faraday.new(url: described_class::ZENDESK_BASE_URL) { |b| b.adapter(:test, faraday_stubs) }
   end
   let(:sample_params) do
     {
@@ -107,18 +107,18 @@ describe ZendeskRequest do
     it 'can set an ial_value of 1' do
       sp.ial = 1
       zendesk_request.add_fields_from_config(sp)
-      expect(zendesk_request.custom_fields[ZendeskRequest::ZENDESK_IAL_VALUE_ID]).to eq('ial1')
+      expect(zendesk_request.custom_fields[described_class::ZENDESK_IAL_VALUE_ID]).to eq('ial1')
       expect(zendesk_request.fields[:request][:custom_fields]).to include(
-        { id: ZendeskRequest::ZENDESK_IAL_VALUE_ID, value: 'ial1' },
+        { id: described_class::ZENDESK_IAL_VALUE_ID, value: 'ial1' },
       )
     end
 
     it 'can set an ial_value of 2' do
       sp.ial = 2
       zendesk_request.add_fields_from_config(sp)
-      expect(zendesk_request.custom_fields[ZendeskRequest::ZENDESK_IAL_VALUE_ID]).to eq('idv')
+      expect(zendesk_request.custom_fields[described_class::ZENDESK_IAL_VALUE_ID]).to eq('idv')
       expect(zendesk_request.fields[:request][:custom_fields]).to include(
-        { id: ZendeskRequest::ZENDESK_IAL_VALUE_ID, value: 'idv' },
+        { id: described_class::ZENDESK_IAL_VALUE_ID, value: 'idv' },
       )
     end
   end
@@ -201,6 +201,49 @@ describe ZendeskRequest do
 
       expect(result[:success]).to be_falsey
       expect(result[:errors].messages).to eq(['Rate limit exceeded'])
+    end
+
+    it 'handles a suspended ticket' do
+      faraday_stubs.post('/api/v2/requests.json', expected_request.to_json) do |_env|
+        [
+          201,
+          { 'Content-Type' => 'application/json' },
+          <<~JSON,
+            {"suspended_ticket":{"id":"#{rand(10..10000)}"}}
+          JSON
+        ]
+      end
+      zendesk_request.add_fields_from_params({ service_provider: sample_params })
+      expect(zendesk_request.create_ticket).to eq({
+        id: nil,
+        status: :success,
+        ticket_message: 'You may need to check your email for further instructions.',
+      })
+    end
+
+    it 'skips improper urls' do
+      invalid_url = 'lsajf;l4j1;oi1hg'
+
+      subject = described_class.new(user, invalid_url, sp)
+      expected_url_field = expected_request[:request][:custom_fields].find do |field|
+        field[:id] == described_class::ZENDESK_PORTAL_URL_ID
+      end
+      expected_url_field[:value] = nil
+      faraday_stubs.post('/api/v2/requests.json', expected_request.to_json) do |_env|
+        [
+          201,
+          { 'Content-Type' => 'application/json' },
+          <<~JSON,
+            {"suspended_ticket":{"id":"#{rand(10..10000)}"}}
+          JSON
+        ]
+      end
+      subject.add_fields_from_params({ service_provider: sample_params })
+      expect(subject.create_ticket).to eq({
+        id: nil,
+        status: :success,
+        ticket_message: 'You may need to check your email for further instructions.',
+      })
     end
   end
 end
