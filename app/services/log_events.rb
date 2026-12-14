@@ -182,6 +182,8 @@ module LogEvents
         user_facing_errors: errors.user_facing_errors,
         unrecoverable_errors: errors.unrecoverable_errors,
       }
+    else
+      details[:message] = response[:ticket_message]
     end
     track_event('partner_portal_zendesk_response', { status: }.merge(details))
   end

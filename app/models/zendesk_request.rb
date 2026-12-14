@@ -2,22 +2,32 @@ require 'rails'
 
 # Zendesk ticket Request to deploy configuration to Production
 class ZendeskRequest
-  ZENDESK_BASE_URL = 'https://logingov.zendesk.com'.freeze
+  ZENDESK_BASE_URL = if Rails.env.development?
+                       'https://logingov1774020027.zendesk.com'.freeze
+                     else
+                       'https://logingov.zendesk.com'.freeze
+                     end
   ZENDESK_POST_PATH = '/api/v2/requests.json'.freeze
 
   ZENDESK_NEW_DEPLOY_FORM_ID = 5663417357332
   ZENDESK_TICKET_UPDATE_EXISTING_FORM_ID = 5664085973908
 
+  # TODO: ask the OEs if we can consolidate this
+  ZENDESK_AGENCY_FIELD = Rails.env.development? ? 47413048107668 : 4418412738836
+
   ZENDESK_TICKET_FIELD_FUNCTIONS = {
-    4418412738836 => ->(record) { record.agency.name.parameterize.underscore }, # Agency
+    ZENDESK_AGENCY_FIELD => lambda { |record|
+      record.agency.name.parameterize.underscore
+    }, # Agency
     4417492827796 => ->(record) { record.app_name }, # Application Name
     5064895580308 => ->(record) { record.description }, # Ticket Description
     23180053076628 => ->(record) { record.issuer }, # Issuer
     20697165967508 => ->(record) { record.logo.present? }, # Logo attestation
-    4417169610388 => ->(_record) {
+    4417169610388 => lambda { |_record|
       IdentityConfig.store.prod_like_env ? 'integration_change' : 'new_integration'
     }, # Request type
     4418367585684 => ->(_record) { 'on' }, # Ready to move to production attestation
+    47413067795604 => proc { 'on' }, # I am a partner
   }.freeze
 
   # This is separete because the host isn't available in the model
@@ -118,6 +128,9 @@ class ZendeskRequest
       @custom_fields[id] = proc.call(service_provider)
     end
     @custom_fields[ZENDESK_IAL_VALUE_ID] = ial_value
+
+    # There's an extra checkbox in the sandbox at the moment
+    @custom_fields[47413067795604] = 'on' if Rails.env.development?
   end
 
   def add_fields_from_params(params)
@@ -127,7 +140,7 @@ class ZendeskRequest
   end
 
   def fields
-    @custom_fields[ZENDESK_PORTAL_URL_ID] = portal_url
+    @custom_fields[ZENDESK_PORTAL_URL_ID] = edited_portal_url
 
     {
       request: {
@@ -152,8 +165,7 @@ class ZendeskRequest
     response = JSON.parse(resp.body)
 
     if resp.status == 201
-      ticket_id = response.dig('request', 'id')
-      { status: :success, ticket_id: ticket_id }
+      { status: :success, ticket_message: ticket_message(response), id: ticket_id(response) }
     else
       errors = ZendeskErrors.new(response.dig('details', 'base'))
       return { status: :error, errors: errors } if errors.any?
@@ -187,5 +199,37 @@ class ZendeskRequest
     when 2
       I18n.t('service_provider_form.zendesk_ticket.ial_option_2')
     end
+  end
+
+  def ticket_id(response)
+    response.dig('request', 'id')
+  end
+
+  def ticket_message(response)
+    if response['suspended_ticket'].present?
+      return I18n.t('service_provider_form.zendesk_ticket.suspended_warning')
+    end
+
+    if ticket_id(response).present?
+      I18n.t('service_provider_form.zendesk_ticket.ticket_created', id:)
+    else
+      I18n.t('service_provider_form.zendesk_ticket.ticket_unkonwn')
+    end
+  end
+
+  # This method replaces `http` url schemes with `https`. Our Rails servers usually don't own the
+  # SSL cert, so they assume `http`. This is incorrect for public-facing links, though.
+  # @return [String|nil] returns a URL with `"https"`, or returns nil for unexpected URL types
+  def edited_portal_url
+    parsed_url = URI.parse portal_url
+    return unless parsed_url.scheme
+    return portal_url if parsed_url.scheme == 'https'
+
+    if parsed_url.scheme == 'http'
+      parsed_url.scheme = 'https'
+      parsed_url.to_s
+    end
+  rescue URI::InvalidURIError
+    nil
   end
 end
