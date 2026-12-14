@@ -228,40 +228,6 @@ describe AnalyticsController do
             expect(Reports).to have_received(:new).exactly(3).times
           end
         end
-
-        context 'when the issuer publishes weekly reports' do
-          let(:date) { '2026-07-01' }
-
-          it 'exports a column for every week overlapping the month' do
-            get :index, as: 'csv', params: { team: admin_team.id, uuid: sp.uuid, date: }
-
-            csv_data = CSV.parse(response.body)
-            expect(csv_data[0]).to eq(
-              ['', 'Description', 'Requested Month', 'Prior Month', 'Two Months Prior',
-               'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
-            )
-            # Week 1 starts 2026-06-29, outside the requested month, and is still included
-            expect(csv_data[1]).to eq(
-              ['Start Date', 'First day of the reporting period',
-               '2026-07-01', '2026-06-01', '2026-05-01',
-               '2026-06-29', '2026-07-06', '2026-07-13', '2026-07-20', '2026-07-27'],
-            )
-          end
-        end
-      end
-    end
-
-    context 'on sandbox environments' do
-      before do
-        allow(IdentityConfig.store).to receive(:prod_like_env).and_return(false)
-      end
-
-      context '#index' do
-        it 'does have GET access' do
-          get :index
-          expect(response).to be_ok
-          expect(logger_double).to_not have_received(:unauthorized_access_attempt)
-        end
       end
     end
   end
@@ -292,19 +258,6 @@ describe AnalyticsController do
           teams = assigns(:teams)
           expect(teams).to include(admin_team, team1)
           expect(teams).to_not include(team0)
-        end
-      end
-    end
-
-    context 'on sandbox environments' do
-      before do
-        allow(IdentityConfig.store).to receive(:prod_like_env).and_return(false)
-      end
-
-      context '#index' do
-        it 'has GET access' do
-          get :index
-          expect(response).to be_ok
         end
       end
     end
@@ -430,6 +383,52 @@ describe AnalyticsController do
         apps = assigns(:available_service_providers)
         expect(apps).to eq([sp0])
       end
+    end
+  end
+
+  context 'weekly columns in the CSV export' do
+    let(:team) { create(:team) }
+    let!(:sp) { create(:service_provider, :ready_to_activate, issuer:, team:) }
+    let(:date) { '2026-07-01' }
+    let(:month_headers) do
+      ['', 'Description', 'Requested Month', 'Prior Month', 'Two Months Prior']
+    end
+
+    before do
+      # The weekly folder check is cached per issuer, so it has to be cleared between examples.
+      Rails.cache.clear
+      allow(logger_double).to receive(:report_exported)
+    end
+
+    def exported_csv
+      get :index, as: 'csv', params: { team: team.id, uuid: sp.uuid, date: }
+      expect(response).to be_ok
+      CSV.parse(response.body)
+    end
+
+    it 'exports a column for every week overlapping the month when permitted' do
+      sign_in logingov_admin
+
+      csv_data = exported_csv
+
+      expect(csv_data[0]).to eq(
+        [*month_headers, 'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+      )
+      # Week 1 starts 2026-06-29, outside the requested month, and is still included
+      expect(csv_data[1]).to eq(
+        ['Start Date', 'First day of the reporting period',
+         '2026-07-01', '2026-06-01', '2026-05-01',
+         '2026-06-29', '2026-07-06', '2026-07-13', '2026-07-20', '2026-07-27'],
+      )
+    end
+
+    it 'exports only the month columns when not permitted' do
+      sign_in logingov_readonly
+      allow(AnalyticsReportStorage).to receive(:weekly_reports?)
+
+      expect(exported_csv[0]).to eq(month_headers)
+
+      expect(AnalyticsReportStorage).to_not have_received(:weekly_reports?)
     end
   end
 

@@ -144,8 +144,10 @@ class AnalyticsController < ApplicationController # :nodoc:
                         end
   end
 
+  # Weekly data is still being validated, so it is limited to Login.gov Admins for now
   def weekly_reports_available?
-    analytic.config.present? &&
+    policy(analytic).weekly_columns? &&
+      analytic.config.present? &&
       AnalyticsReportStorage.weekly_reports?(analytic.config.issuer)
   end
 end
