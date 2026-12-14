@@ -140,7 +140,7 @@ class ZendeskRequest
   end
 
   def fields
-    @custom_fields[ZENDESK_PORTAL_URL_ID] = edited_portal_url
+    @custom_fields[ZENDESK_PORTAL_URL_ID] = edit_portal_url!
 
     {
       request: {
@@ -220,16 +220,16 @@ class ZendeskRequest
   # This method replaces `http` url schemes with `https`. Our Rails servers usually don't own the
   # SSL cert, so they assume `http`. This is incorrect for public-facing links, though.
   # @return [String|nil] returns a URL with `"https"`, or returns nil for unexpected URL types
-  def edited_portal_url
+  def edit_portal_url!
     parsed_url = URI.parse portal_url
-    return unless parsed_url.scheme
-    return portal_url if parsed_url.scheme == 'https'
+    return @portal_url = nil unless parsed_url.scheme
+    return @portal_url if parsed_url.scheme == 'https'
 
-    if parsed_url.scheme == 'http'
-      parsed_url.scheme = 'https'
-      parsed_url.to_s
-    end
+    @portal_url = if parsed_url.scheme == 'http'
+                    parsed_url.scheme = 'https'
+                    parsed_url.to_s
+                  end
   rescue URI::InvalidURIError
-    nil
+    @portal_url = nil
   end
 end
