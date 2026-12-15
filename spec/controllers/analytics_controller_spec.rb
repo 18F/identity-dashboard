@@ -416,7 +416,7 @@ describe AnalyticsController do
       )
       # Week 1 starts 2026-06-29, outside the requested month, and is still included
       expect(csv_data[1]).to eq(
-        ['Start Date', 'First day of the reporting period',
+        ['Start Date', '', 'First day of the reporting period',
          '2026-07-01', '2026-06-01', '2026-05-01',
          '2026-06-29', '2026-07-06', '2026-07-13', '2026-07-20', '2026-07-27'],
       )
