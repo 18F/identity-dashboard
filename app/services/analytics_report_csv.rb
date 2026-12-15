@@ -76,17 +76,23 @@ class AnalyticsReportCsv
       'Start Date', '',
       I18n.t('reports.descriptions.start_date'),
       *month_cells(report_data.map(&:formatted_period_start_date)),
-      *week_cells(weekly_report_data.map(&:formatted_period_start_date)),
+      *week_cells(weekly_report_data.map(&:formatted_period_start_date))
     ]
   end
 
   def row(key)
     [
+      *default_csv_columns(key),
+      *month_cells(csv_reports.map { |report| report.data_for(key) }),
+      *week_cells(weekly_csv_reports.map { |report| report.data_for(key) }),
+    ]
+  end
+
+  def default_csv_columns(key)
+    [
       template_csv.column[key][:header],
       template_csv.column[key][:category],
       template_csv.column[key][:description],
-      *month_cells(csv_reports.map { |report| report.data_for(key) }),
-      *week_cells(weekly_csv_reports.map { |report| report.data_for(key) }),
     ]
   end
 
