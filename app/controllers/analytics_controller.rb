@@ -131,9 +131,6 @@ class AnalyticsController < ApplicationController # :nodoc:
     ]
   end
 
-  # One report per week overlapping the requested month, but only for issuers that publish
-  # weekly reports at all. Most do not yet, and for those this costs a single cached folder
-  # lookup and no per-week work. Only built for CSV exports, never for the HTML page.
   def weekly_reports
     @weekly_reports ||= if weekly_reports_available?
                           analytic.weeks_in_month.map do |week|
