@@ -105,7 +105,7 @@ describe AnalyticsReportCsv do
       it 'appends a numbered column for every week overlapping the month' do
         csv = CSV.parse(exported_csv)
 
-        expect(csv[0]).to eq(['', 'Category','Description',
+        expect(csv[0]).to eq(['', 'Category', 'Description',
                               'Requested Month', 'Prior Month', 'Two Months Prior',
                               'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'])
       end
@@ -147,7 +147,7 @@ describe AnalyticsReportCsv do
           expect(csv[0]).to eq(['', 'Category', 'Description',
                                 'Requested Month', 'Prior Month', 'Two Months Prior',
                                 'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'])
-          expect(csv[1]).to eq(['Start Date', 'First day of the reporting period',
+          expect(csv[1]).to eq(['Start Date', '', 'First day of the reporting period',
                                 '2026-07-01', '', '',
                                 '2026-06-29', '2026-07-06', '2026-07-13',
                                 '2026-07-20', '2026-07-27'])
@@ -168,7 +168,7 @@ describe AnalyticsReportCsv do
 
         expect(csv[0]).to eq(['', 'Category', 'Description',
                               'Requested Month', 'Prior Month', 'Two Months Prior'])
-        expect(csv[1]).to eq(['Start Date', 'First day of the reporting period',
+        expect(csv[1]).to eq(['Start Date', '', 'First day of the reporting period',
                               '2026-07-01', '2026-06-01', '2026-05-01'])
       end
     end

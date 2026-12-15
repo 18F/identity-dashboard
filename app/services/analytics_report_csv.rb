@@ -84,7 +84,7 @@ class AnalyticsReportCsv
     [
       *default_csv_columns(key),
       *month_cells(csv_reports.map { |report| report.data_for(key) }),
-      *weekly_csv_reports.map { |report| report.data_for(key) },
+      *week_cells(weekly_csv_reports.map { |report| report.data_for(key) }),
     ]
   end
 
@@ -93,8 +93,6 @@ class AnalyticsReportCsv
       template_csv.column[key][:header],
       template_csv.column[key][:category],
       template_csv.column[key][:description],
-      *month_cells(csv_reports.map { |report| report.data_for(key) }),
-      *week_cells(weekly_csv_reports.map { |report| report.data_for(key) }),
     ]
   end
 
