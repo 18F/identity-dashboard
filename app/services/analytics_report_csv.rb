@@ -33,9 +33,7 @@ class AnalyticsReportCsv
 
   private
 
-  # Weekly reports are only published for some issuers. Emitting a run of empty "Week N"
-  # columns for everyone else would be noise, so the weekly columns appear only when at
-  # least one week actually has data. Once any week has data, every overlapping week gets a
+  # Once any week has data, every overlapping week gets a
   # column so that "Week 3" always means the third week overlapping the month.
   def weekly_columns?
     return @weekly_columns if defined?(@weekly_columns)
