@@ -105,7 +105,7 @@ describe AnalyticsReportCsv do
       it 'appends a numbered column for every week overlapping the month' do
         csv = CSV.parse(exported_csv)
 
-        expect(csv[0]).to eq(['', 'Description',
+        expect(csv[0]).to eq(['', 'Category','Description',
                               'Requested Month', 'Prior Month', 'Two Months Prior',
                               'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'])
       end
@@ -113,7 +113,7 @@ describe AnalyticsReportCsv do
       it 'uses each week start date for the Start Date row' do
         csv = CSV.parse(exported_csv)
 
-        expect(csv[1]).to eq(['Start Date', 'First day of the reporting period',
+        expect(csv[1]).to eq(['Start Date', '', 'First day of the reporting period',
                               '2026-07-01', '2026-06-01', '2026-05-01',
                               '2026-06-29', '2026-07-06', '2026-07-13',
                               '2026-07-20', '2026-07-27'])
@@ -126,7 +126,7 @@ describe AnalyticsReportCsv do
         # The column still carries all seven days.
         expect(csv[2]).to eq(
           [
-            'Number of Users Who Accessed Your Services',
+            'Number of Users Who Accessed Your Services', 'Usage',
             'Total number of users that accessed services via Login.gov',
             '73679', '62232', '51881',
             '12525', '16209', '15473', '13999', '16946'
@@ -144,7 +144,7 @@ describe AnalyticsReportCsv do
         it 'pads the missing month columns so the weeks stay under their headers' do
           csv = CSV.parse(exported_csv)
 
-          expect(csv[0]).to eq(['', 'Description',
+          expect(csv[0]).to eq(['', 'Category', 'Description',
                                 'Requested Month', 'Prior Month', 'Two Months Prior',
                                 'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'])
           expect(csv[1]).to eq(['Start Date', 'First day of the reporting period',
@@ -166,7 +166,7 @@ describe AnalyticsReportCsv do
       it 'omits the weekly columns entirely' do
         csv = CSV.parse(exported_csv)
 
-        expect(csv[0]).to eq(['', 'Description',
+        expect(csv[0]).to eq(['', 'Category', 'Description',
                               'Requested Month', 'Prior Month', 'Two Months Prior'])
         expect(csv[1]).to eq(['Start Date', 'First day of the reporting period',
                               '2026-07-01', '2026-06-01', '2026-05-01'])

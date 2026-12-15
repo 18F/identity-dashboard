@@ -214,7 +214,7 @@ describe AnalyticsController do
             get :index, as: 'csv', params: { team: admin_team.id, uuid: sp.uuid, date: }
 
             expect(CSV.parse(response.body)[0]).to eq(
-              ['', 'Description', 'Requested Month', 'Prior Month', 'Two Months Prior'],
+              ['', 'Category', 'Description', 'Requested Month', 'Prior Month', 'Two Months Prior'],
             )
           end
 
@@ -391,7 +391,7 @@ describe AnalyticsController do
     let!(:sp) { create(:service_provider, :ready_to_activate, issuer:, team:) }
     let(:date) { '2026-07-01' }
     let(:month_headers) do
-      ['', 'Description', 'Requested Month', 'Prior Month', 'Two Months Prior']
+      ['', 'Category', 'Description', 'Requested Month', 'Prior Month', 'Two Months Prior']
     end
 
     before do
