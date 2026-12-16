@@ -173,10 +173,11 @@ module LogEvents
   end
 
   # Log zendesk responses
+  # @param zendesk_request [ZendeskRequest]
   # @param response [Hash<Symbol,Symbol|ZendeskErrors>]
-  def zendesk_response(response)
+  def zendesk_response(zendesk_request, response)
     status, errors = response.values_at(:status, :errors)
-    details = {}
+    details = { portal_url: zendesk_request.portal_url }
     if errors
       details[:errors] = {
         user_facing_errors: errors.user_facing_errors,

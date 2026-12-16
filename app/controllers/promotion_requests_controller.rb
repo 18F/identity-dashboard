@@ -6,9 +6,10 @@ class PromotionRequestsController < AuthenticatedController
   after_action :verify_policy_scoped
 
   def create
-    zendesk_response = make_zendesk_request({ service_provider: create_params })
+    zendesk_request = make_zendesk_request({ service_provider: create_params })
+    zendesk_response = zendesk_request.create_ticket
 
-    log.zendesk_response(zendesk_response)
+    log.zendesk_response(zendesk_request, zendesk_response)
     flash_zendesk_status(zendesk_response)
     redirect_to service_provider_path(@service_provider.id)
   end
@@ -35,7 +36,7 @@ class PromotionRequestsController < AuthenticatedController
     zendesk_request = ZendeskRequest.new(current_user, portal_url, service_provider)
     zendesk_request.add_fields_from_params(params)
 
-    zendesk_request.create_ticket
+    zendesk_request
   end
 
   def portal_url
