@@ -72,10 +72,6 @@ class Reports
     @cadence == :weekly
   end
 
-  def time_interval_size
-    weekly? ? 'week' : 'month'
-  end
-
   def data
     return {} unless has_raw_data?
 
