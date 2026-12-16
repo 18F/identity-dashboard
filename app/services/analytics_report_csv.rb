@@ -36,7 +36,7 @@ class AnalyticsReportCsv
   # Once any week has data, every overlapping week gets a
   # column so that "Week 3" always means the third week overlapping the month.
   def weekly_columns?
-    return @weekly_columns if defined?(@weekly_columns)
+    return @weekly_columns if @weekly_columns.present?
 
     @weekly_columns = weekly_report_data.any?(&:report_information_present?)
   end
@@ -76,7 +76,7 @@ class AnalyticsReportCsv
       'Start Date', '',
       I18n.t('reports.descriptions.start_date'),
       *month_cells(report_data.map(&:formatted_period_start_date)),
-      *week_cells(weekly_report_data.map(&:formatted_period_start_date))
+      *weekly_report_data.map(&:formatted_period_start_date)
     ]
   end
 
@@ -84,7 +84,7 @@ class AnalyticsReportCsv
     [
       *default_csv_columns(key),
       *month_cells(csv_reports.map { |report| report.data_for(key) }),
-      *week_cells(weekly_csv_reports.map { |report| report.data_for(key) }),
+      *weekly_csv_reports.map { |report| report.data_for(key) }),
     ]
   end
 
@@ -104,9 +104,5 @@ class AnalyticsReportCsv
 
     padding = [MONTH_HEADERS.length - cells.length, 0].max
     [*cells, *Array.new(padding, '')]
-  end
-
-  def week_cells(cells)
-    weekly_columns? ? cells : []
   end
 end
