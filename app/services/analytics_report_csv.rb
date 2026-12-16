@@ -42,9 +42,11 @@ class AnalyticsReportCsv
   end
 
   def header_row
-    return HEADER_ROW unless weekly_columns?
+    HEADER_ROW + list_of_week_headers
+  end
 
-    [*HEADER_ROW, *weekly_report_data.each_index.map { |index| "Week #{index + 1}" }]
+  def list_of_week_headers
+    weekly_columns? ? weekly_report_data.each_index.map { |index| "Week #{index + 1}" } : []
   end
 
   def headers_only
