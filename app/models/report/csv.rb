@@ -8,8 +8,7 @@ module Report
 
     def column
       @column ||= labeled_keys.index_with do |key|
-        { header: I18n.t("reports.#{key}"), category: category(key), description: description(key),
-          data: data[key] }
+        { header: I18n.t("reports.#{key}"), description: description(key), data: data[key] }
       end
     end
 
@@ -20,10 +19,6 @@ module Report
     end
 
     private
-
-    def category(key)
-      I18n.t("reports.categories.#{key}", default: '')
-    end
 
     def description(key)
       I18n.t("reports.descriptions.#{key}", default: '')
