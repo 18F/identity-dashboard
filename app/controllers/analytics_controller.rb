@@ -14,7 +14,7 @@ class AnalyticsController < ApplicationController # :nodoc:
         flash[:error] = I18n.t('reports.errors.no_team') if @application_count.zero?
       end
       format.csv do
-        report = AnalyticsReportCsv.new(*three_months_of_reports)
+        report = AnalyticsReportCsv.new(reports)
 
         track_report_exported
         send_data report.report_data_csv, filename: report.filename
@@ -121,13 +121,5 @@ class AnalyticsController < ApplicationController # :nodoc:
 
   def reports
     @reports ||= Reports.new(analytic)
-  end
-
-  def three_months_of_reports
-    @three_months_of_reports ||= [
-      reports,
-      Reports.new(analytic.months_ago(1)),
-      Reports.new(analytic.months_ago(2)),
-    ]
   end
 end
