@@ -224,7 +224,7 @@ describe AnalyticsController do
             get :index, as: 'csv', params: { team: admin_team.id, uuid: sp.uuid, date: }
 
             expect(response).to be_ok
-            expect(Reports).to_not have_received(:new).with(anything, cadence: :weekly)
+            expect(Reports).to_not have_received(:new).with(be_weekly)
             expect(Reports).to have_received(:new).exactly(3).times
           end
         end

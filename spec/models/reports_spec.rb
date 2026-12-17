@@ -29,9 +29,9 @@ describe Reports do
         :service_provider, issuer: 'urn:gov:gsa:openidconnect.profiles:sp:sso:dol_test'
       )
       analytic.date = '2026-07-06'
-      subject = described_class.new(analytic, cadence: :weekly)
+      analytic.cadence = :weekly
+      subject = described_class.new(analytic)
 
-      expect(subject.weekly?).to be(true)
       expect(subject.formatted_period_start_date).to eq('2026-07-06')
       expect(subject.data['count_active_users']).to eq(16209)
     end
@@ -43,7 +43,8 @@ describe Reports do
       )
       # A Thursday inside the week starting 2026-07-06
       analytic.date = '2026-07-09'
-      subject = described_class.new(analytic, cadence: :weekly)
+      analytic.cadence = :weekly
+      subject = described_class.new(analytic)
 
       expect(subject.formatted_period_start_date).to eq('2026-07-06')
     end
@@ -54,7 +55,8 @@ describe Reports do
         :service_provider, issuer: 'urn:gov:gsa:openidconnect.profiles:sp:sso:dol_test'
       )
       analytic.date = '2025-12-01'
-      subject = described_class.new(analytic, cadence: :weekly)
+      analytic.cadence = :weekly
+      subject = described_class.new(analytic)
 
       expect(subject.has_raw_data?).to be(false)
       expect(subject.data).to eq({})
@@ -67,7 +69,8 @@ describe Reports do
         :service_provider, issuer: 'urn:gov:gsa:openidconnect.profiles:sp:sso:gsa:jonathan_demo'
       )
       analytic.date = '2026-04-01'
-      subject = described_class.new(analytic, cadence: :weekly)
+      analytic.cadence = :weekly
+      subject = described_class.new(analytic)
 
       expect(subject.has_raw_data?).to be(false)
       expect(subject.data).to eq({})

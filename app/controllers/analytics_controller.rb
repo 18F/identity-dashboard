@@ -133,9 +133,7 @@ class AnalyticsController < ApplicationController # :nodoc:
 
   def weekly_reports
     @weekly_reports ||= if weekly_reports_available?
-                          analytic.weeks_in_month.map do |week|
-                            Reports.new(week, cadence: :weekly)
-                          end
+                          analytic.weeks_in_month.map { |week| Reports.new(week) }
                         else
                           []
                         end

@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 class MockAnalytic
+  attr_writer :cadence
+
   def initialize(data)
     @data = data
   end
@@ -20,12 +22,22 @@ class MockAnalytic
   def date_valid?
     /\d{4}-\d{2}-\d{2}/.match? date
   end
+
+  def cadence
+    @cadence || :monthly
+  end
+
+  def weekly?
+    cadence == :weekly
+  end
 end
 
 def mock_report_identity(file_name, cadence: :monthly)
   test_data = JSON.parse(File.read(file_name))
+  analytic = MockAnalytic.new(test_data)
+  analytic.cadence = cadence
 
-  Reports.new(MockAnalytic.new(test_data), cadence:)
+  Reports.new(analytic)
 end
 
 describe AnalyticsReportCsv do
@@ -157,7 +169,7 @@ describe AnalyticsReportCsv do
 
     context 'when no week has any data' do
       let(:empty_weeks) do
-        Array.new(5) { Reports.new(Analytic.new, cadence: :weekly) }
+        Array.new(5) { Reports.new(Analytic.new(cadence: :weekly)) }
       end
       let(:subject) do
         described_class.new(july_report, june_report, may_report, weekly: empty_weeks)

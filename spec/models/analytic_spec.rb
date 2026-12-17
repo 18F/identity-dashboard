@@ -24,6 +24,20 @@ RSpec.describe Analytic do
     end
   end
 
+  describe '#cadence' do
+    it 'defaults to monthly so the common case needs no argument' do
+      expect(analytic.cadence).to eq(:monthly)
+      expect(analytic.weekly?).to be(false)
+    end
+
+    it 'can be set to weekly' do
+      analytic.cadence = :weekly
+
+      expect(analytic.cadence).to eq(:weekly)
+      expect(analytic.weekly?).to be(true)
+    end
+  end
+
   describe '#valid?' do
     it 'returns true when all checks pass' do
       analytic.config = valid_service_provider
@@ -88,6 +102,10 @@ RSpec.describe Analytic do
         expect(analytic.months_ago(1).config).to eq(analytic.config)
         random_amount = rand(1..30)
         expect(analytic.months_ago(random_amount).config).to eq(analytic.config)
+      end
+
+      it 'stays monthly' do
+        expect(analytic.months_ago(1).weekly?).to be(false)
       end
     end
 
@@ -195,6 +213,10 @@ RSpec.describe Analytic do
 
     it 'retains the config on every week' do
       expect(analytic.weeks_in_month.map(&:config).uniq).to eq([valid_service_provider])
+    end
+
+    it 'marks every week as weekly so the caller cannot mismatch the cadence' do
+      expect(analytic.weeks_in_month).to all(be_weekly)
     end
 
     it 'never includes a week with no day inside the month' do
