@@ -179,6 +179,18 @@ en:
     fr: French
     zh: Chinese
   mailer:
+    about: About Login.gov
+    about_url: https://www.login.gov
+    help_html: If you need help, visit %{link_html}
+    help_url: https://partners.login.gov/hc/en-us/requests/new
+    help_url_text: partners.login.gov/hc/en-us/requests/new
+    logo: Login.gov logo
+    no_reply: Please do not reply to this message.
+    portal_name_production: Production Partner Portal
+    portal_name_sandbox: Sandbox Partner Portal
+    privacy_policy: Privacy policy
+    privacy_url: https://www.login.gov/policy/
+    sent_at: Sent at %{formatted_timestamp}
     welcome:
       subject: Welcome to portal.login.gov
   notices:

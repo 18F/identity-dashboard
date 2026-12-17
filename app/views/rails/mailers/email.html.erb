@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html class="mailer-preview" lang="en">
+<head>
+  <title><%= @page_title %></title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <style>
+    html,
+    body {
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid #dedede;
+      flex: 0 0 auto;
+      font: 12px "Lucida Grande", sans-serif;
+      margin: 0;
+      max-height: 40%;
+      overflow: auto;
+      padding: 10px 0 0;
+      width: 100%;
+    }
+
+    dl {
+      margin: 0 0 10px;
+      padding: 0;
+    }
+
+    dt {
+      clear: left;
+      color: #7f7f7f;
+      float: left;
+      padding: 1px;
+      text-align: right;
+      width: 80px;
+    }
+
+    dd {
+      margin-left: 90px;
+      padding: 1px;
+    }
+
+    dd:empty::before {
+      content: "\00a0";
+    }
+
+    th {
+      color: #7f7f7f;
+      font-weight: inherit;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .mailer-preview__body {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+    }
+
+    .mailer-preview__body iframe {
+      border: 0;
+      height: 100%;
+      left: 0;
+      position: absolute;
+      top: 0;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="mailer-preview">
+  <header>
+    <dl>
+      <% if Array(@email.from) != Array(@email.smtp_envelope_from) %>
+        <dt>SMTP-From:</dt>
+        <dd id="smtp_from"><%= @email.smtp_envelope_from %></dd>
+      <% end %>
+
+      <% if Set[*@email.to, *@email.cc, *@email.bcc] != Set[*@email.smtp_envelope_to] %>
+        <dt>SMTP-To:</dt>
+        <dd id="smtp_to"><%= @email.smtp_envelope_to.join(", ") %></dd>
+      <% end %>
+
+      <dt>From:</dt>
+      <dd id="from"><%= @email.header['from'] %></dd>
+
+      <% if @email.reply_to %>
+        <dt>Reply-To:</dt>
+        <dd id="reply_to"><%= @email.header['reply-to'] %></dd>
+      <% end %>
+
+      <dt>To:</dt>
+      <dd id="to"><%= @email.header['to'] %></dd>
+
+      <% if @email.cc %>
+        <dt>CC:</dt>
+        <dd id="cc"><%= @email.header['cc'] %></dd>
+      <% end %>
+
+      <% if @email.bcc %>
+        <dt>BCC:</dt>
+        <dd id="bcc"><%= @email.header['bcc'] %></dd>
+      <% end %>
+
+      <dt>Date:</dt>
+      <dd id="date"><%= @email.header['date'] || Time.current.rfc2822 %></dd>
+
+      <dt>Subject:</dt>
+      <dd><strong id="subject"><%= @email.subject %></strong></dd>
+
+      <% if @attachments.any? || @inline_attachments.any? %>
+        <dt>Attachments:</dt>
+        <dd>
+          <% @attachments.each do |filename, attachment| %>
+            <%= link_to filename, attachment_url(attachment), download: filename %>
+          <% end %>
+
+          <% if @inline_attachments.any? %>
+            (Inline:
+            <% @inline_attachments.each do |filename, attachment| %>
+              <%= link_to filename, attachment_url(attachment), download: filename %>
+            <% end %>)
+          <% end %>
+        </dd>
+      <% end %>
+
+      <dt>Format:</dt>
+      <% if @email.html_part && @email.text_part %>
+        <dd>
+          <select id="part">
+            <option <%= request.format == Mime[:html] ? 'selected' : '' %> value="<%= part_query('text/html') %>">
+              View as HTML email
+            </option>
+            <option <%= request.format == Mime[:text] ? 'selected' : '' %> value="<%= part_query('text/plain') %>">
+              View as plain-text email
+            </option>
+          </select>
+        </dd>
+      <% elsif @part %>
+        <dd id="mime_type" data-mime-type="<%= part_query(@part.mime_type) %>">
+          <%= @part.mime_type == 'text/html' ? 'HTML email' : 'plain-text email' %>
+        </dd>
+      <% else %>
+        <dd id="mime_type"></dd>
+      <% end %>
+
+      <dt>Preview:</dt>
+      <dd>
+        <%= link_to(
+              'Open HTML in new tab',
+              "?#{part_query('text/html')}",
+              target: '_blank',
+              rel: 'noopener',
+            ) %>
+      </dd>
+
+      <% if I18n.available_locales.count > 1 %>
+        <dt>Locale:</dt>
+        <dd>
+          <select id="locale">
+            <% I18n.available_locales.each do |locale| %>
+              <option <%= I18n.locale == locale ? 'selected' : '' %> value="<%= locale_query(locale) %>">
+                <%= locale %>
+              </option>
+            <% end %>
+          </select>
+        </dd>
+      <% end %>
+
+      <% unless @email.header_fields.nil? || @email.header_fields.empty? %>
+        <dt>Headers:</dt>
+        <dd>
+          <details>
+            <summary>Show all headers</summary>
+            <table>
+              <% @email.header_fields.each do |field| %>
+                <tr>
+                  <th><%= field.name %>:</th>
+                  <td><%= field.value %></td>
+                </tr>
+              <% end %>
+            </table>
+          </details>
+        </dd>
+      <% end %>
+
+      <dt>EML File:</dt>
+      <dd><%= link_to 'Download', action: :download, locale: params[:locale] %></dd>
+    </dl>
+  </header>
+
+  <% if @part && @part.mime_type %>
+    <div class="mailer-preview__body">
+      <iframe name="messageBody" title="Email body" src="?<%= part_query(@part.mime_type) %>"></iframe>
+    </div>
+  <% else %>
+    <p>
+      You are trying to preview an email that does not have any content.
+      This is probably because the <em>mail</em> method has not been called in
+      <em><%= @preview.preview_name %>#<%= @email_action %></em>.
+    </p>
+  <% end %>
+
+  <script>
+    function refreshBody(reload) {
+      var partSelect = document.querySelector('select#part');
+      var localeSelect = document.querySelector('select#locale');
+      var iframe = document.getElementsByName('messageBody')[0];
+      var mimeType = document.querySelector('#mime_type');
+      var partParam = partSelect
+        ? partSelect.options[partSelect.selectedIndex].value
+        : (mimeType && mimeType.dataset.mimeType);
+      var localeParam = localeSelect ? localeSelect.options[localeSelect.selectedIndex].value : null;
+      var freshLocation;
+      if (localeParam) {
+        freshLocation = '?' + partParam + '&' + localeParam;
+      } else {
+        freshLocation = '?' + partParam;
+      }
+      iframe.contentWindow.location = freshLocation;
+
+      var url = location.pathname.replace(/\.(txt|html)$/, '');
+      var format = /html/.test(partParam) ? '.html' : '.txt';
+      var stateToReplace = localeParam ? (url + format + '?' + localeParam) : (url + format);
+
+      if (reload) {
+        location.href = stateToReplace;
+      } else if (history.replaceState) {
+        window.history.replaceState({}, '', stateToReplace);
+      }
+    }
+
+    var partSelect = document.querySelector('select#part');
+    var localeSelect = document.querySelector('select#locale');
+    if (partSelect) {
+      partSelect.addEventListener('change', function() {
+        refreshBody(false);
+      });
+    }
+    if (localeSelect) {
+      localeSelect.addEventListener('change', function() {
+        refreshBody(true);
+      });
+    }
+  </script>
+</body>
+</html>
