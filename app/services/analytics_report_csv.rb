@@ -107,4 +107,8 @@ class AnalyticsReportCsv
     padding = [MONTH_HEADERS.length - cells.length, 0].max
     [*cells, *Array.new(padding, '')]
   end
+
+  def week_cells(cells)
+    weekly_columns? ? cells : []
+  end
 end
