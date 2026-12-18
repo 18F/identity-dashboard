@@ -219,6 +219,7 @@ en:
     count_identity_verified_users: Identity Verified Users
     count_newly_proofed_users: Newly Proofed
     count_preverified_users: Previously Proofed
+    count_proofing_handoff_friction: Proofing and Handoff Finalization Issue
     count_blocked_attempted_fraud: Number of Users blocked for Attempted Fraud
     count_blocked_authentic_drivers_license: Authentic Driver's License
     count_blocked_by_ipp_fraud: Rejected at Post Office
@@ -255,6 +256,7 @@ en:
       count_newly_created_accounts: Number of newly created user accounts
       count_newly_proofed_users: Number of users who completed identity verification for the first time
       count_preverified_users: Number of users who verified with another service previously and reused their proofing credentials
+      count_proofing_handoff_friction: Number of attempts where the user was unable to complete identity verification due to an issue on the final step
       count_blocked_attempted_fraud: Number of account creation attempts blocked for suspected fraud
       count_blocked_authentic_drivers_license: Number of attempts blocked because the ID appeared fraudulent
       count_blocked_by_ipp_fraud: Number of users blocked during in-person proofing due to suspected fraud
@@ -312,6 +314,7 @@ en:
       pct_webauthn_of_auth: Authentication
       count_identity_verified_users: Identity Verification
       count_newly_proofed_users: Identity Verification
+      count_proofing_handoff_friction: Identity Verification
       count_preverified_users: Identity Verification
       count_blocked_attempted_fraud: Identity Verification
       count_blocked_authentic_drivers_license: Identity Verification
