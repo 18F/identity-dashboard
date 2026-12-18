@@ -164,6 +164,19 @@ describe AnalyticsReportCsv do
                                 '2026-06-29', '2026-07-06', '2026-07-13',
                                 '2026-07-20', '2026-07-27'])
         end
+
+        it 'pads the missing month columns in the data rows too' do
+          csv = CSV.parse(exported_csv)
+
+          expect(csv[2]).to eq(
+            [
+              'Number of Users Who Accessed Your Services', 'Usage',
+              'Total number of users that accessed services via Login.gov',
+              '73679', '', '',
+              '12525', '16209', '15473', '13999', '16946'
+            ],
+          )
+        end
       end
     end
 
