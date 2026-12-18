@@ -197,13 +197,28 @@ en:
   reports:
     # Usage
     count_active_users: Number of Users Who Accessed Your Services
-    count_authentications: Authentications
     count_existing_accounts: Existing Accounts
-    count_identity_verified_users: Identity Verified Users
     count_newly_created_accounts: Newly Created Accounts
+    # Account Creation
+    count_registered_blocked_fraud: Account Creation
+    pct_account_creation_success: Account Creation Success
+    # Authentication
+    count_authentications: Authentications
+    pct_backup_code_of_auth: Backup Code
+    pct_desktop_of_auth: Desktop
+    pct_mobile_of_auth: Mobile
+    pct_personal_key_of_auth: Personal Key
+    pct_piv_cac_of_auth: PIV / CAC
+    pct_sms_of_auth: SMS
+    pct_authentication_success: Authentication Success
+    pct_totp_of_auth: Authenticator App
+    pct_voice_of_auth: Voice
+    pct_webauthn_platform_of_auth: Face / Touch
+    pct_webauthn_of_auth: Security Key
+    # Identity Verification
+    count_identity_verified_users: Identity Verified Users
     count_newly_proofed_users: Newly Proofed
     count_preverified_users: Previously Proofed
-    # Fraud Prevention
     count_blocked_attempted_fraud: Number of Users blocked for Attempted Fraud
     count_blocked_authentic_drivers_license: Authentic Driver's License
     count_blocked_by_ipp_fraud: Rejected at Post Office
@@ -213,24 +228,9 @@ en:
     count_fraud_alert: Under Active Fraud Alert
     count_invalid_attributes_dl_dos: Invalid Attributes (DL, DOS)
     count_lack_phone_ownership: Phone Account Ownership
-    count_registered_blocked_fraud: Account Creation
     count_suspicious_phone: Suspicious Phone
     count_wrong_phone_type: Wrong Phone Type
     count_pass_via_lg99: Adjudicated as Legitimate
-    # Authentication
-    pct_backup_code_of_auth: Backup Code
-    pct_desktop_of_auth: Desktop
-    pct_mobile_of_auth: Mobile
-    pct_personal_key_of_auth: Personal Key
-    pct_piv_cac_of_auth: PIV / CAC
-    pct_sms_of_auth: SMS
-    pct_authentication_success: Authentication Success
-    pct_account_creation_success: Account Creation Success
-    pct_totp_of_auth: Authenticator App
-    pct_voice_of_auth: Voice
-    pct_webauthn_platform_of_auth: Face / Touch
-    pct_webauthn_of_auth: Security Key
-    # Identity Verification
     count_blocked_document_upload_ux: Document Upload UX
     count_identity_resolution_attribute_mismatch: Identity Resolution Attribute Mismatch
     count_pass_ipp: In-Person Proofing
@@ -247,7 +247,6 @@ en:
     # Descriptions are set to match https://docs.google.com/spreadsheets/d/1oWjzz0CwqSJYa6eARZcc3bhOJCSN43o5/edit?gid=1819238353#gid=1819238353
     descriptions:
       start_date: First day of the reporting month
-      # Usage
       count_active_users: Total number of users that accessed services via Login.gov
       count_authentications: Total number of successful authentications
       count_existing_accounts: Number of existing accounts that were active
@@ -255,7 +254,6 @@ en:
       count_newly_created_accounts: Number of newly created user accounts
       count_newly_proofed_users: Number of users who completed identity verification for the first time
       count_preverified_users: Number of users who verified with another service previously and reused their proofing credentials
-      # Fraud Prevention
       count_blocked_attempted_fraud: Number of account creation attempts blocked for suspected fraud
       count_blocked_authentic_drivers_license: Number of attempts blocked because the ID appeared fraudulent
       count_blocked_by_ipp_fraud: Number of users blocked during in-person proofing due to suspected fraud
@@ -269,7 +267,6 @@ en:
       count_suspicious_phone: Number of attempts blocked due to suspicious phone activity
       count_wrong_phone_type: Number of attempts blocked because the phone type was not supported
       count_pass_via_lg99: Number of users who passed via LG99 adjudication process
-      # Authentication
       pct_backup_code_of_auth: Proportion of successful authentications using backup codes
       pct_desktop_of_auth: Proportion of successful authentications performed on desktop devices
       pct_mobile_of_auth: Proportion of successful authentications performed on mobile devices
@@ -282,7 +279,6 @@ en:
       pct_voice_of_auth: Proportion of successful authentications using voice
       pct_webauthn_platform_of_auth: Proportion of successful authentications using WebAuthn platform (Face/Touch ID)
       pct_webauthn_of_auth: Proportion of successful authentications using WebAuthn security keys
-      # Identity Verification
       count_blocked_document_upload_ux: Number of users who experienced friction during the document upload step and did not complete identity verification afterward
       count_identity_resolution_attribute_mismatch: Number of attempts, not attributed to fraud, with attribute mismatches during identity resolution
       count_pass_ipp: Number of users who passed through IPP (In-Person Proofing)
@@ -294,6 +290,51 @@ en:
       count_temporary_technical_issues: Number of attempts where the user was unable to complete document authentication due to a temporary technical issue
       pct_proofing_success: Identity verification success rate
       pct_path_to_access: Proportion of users that had a clear path to proof and did not encounter any friction points
+    # Categories are set to match https://docs.google.com/spreadsheets/d/1oWjzz0CwqSJYa6eARZcc3bhOJCSN43o5/edit?gid=1819238353#gid=1819238353
+    categories:
+      count_active_users: Usage
+      count_existing_accounts: Usage
+      count_newly_created_accounts: Usage
+      count_registered_blocked_fraud: Account Creation
+      pct_account_creation_success: Account Creation
+      count_authentications: Authentication
+      pct_backup_code_of_auth: Authentication
+      pct_desktop_of_auth: Authentication
+      pct_mobile_of_auth: Authentication
+      pct_personal_key_of_auth: Authentication
+      pct_piv_cac_of_auth: Authentication
+      pct_sms_of_auth: Authentication
+      pct_authentication_success: Authentication
+      pct_totp_of_auth: Authentication
+      pct_voice_of_auth: Authentication
+      pct_webauthn_platform_of_auth: Authentication
+      pct_webauthn_of_auth: Authentication
+      count_identity_verified_users: Identity Verification
+      count_newly_proofed_users: Identity Verification
+      count_preverified_users: Identity Verification
+      count_blocked_attempted_fraud: Identity Verification
+      count_blocked_authentic_drivers_license: Identity Verification
+      count_blocked_by_ipp_fraud: Identity Verification
+      count_blocked_identity_not_found: Identity Verification
+      count_device_behavior_fraud_signals: Identity Verification
+      count_facial_mismatch: Identity Verification
+      count_fraud_alert: Identity Verification
+      count_invalid_attributes_dl_dos: Identity Verification
+      count_lack_phone_ownership: Identity Verification
+      count_suspicious_phone: Identity Verification
+      count_wrong_phone_type: Identity Verification
+      count_pass_via_lg99: Identity Verification
+      count_blocked_document_upload_ux: Identity Verification
+      count_identity_resolution_attribute_mismatch: Identity Verification
+      count_pass_ipp: Identity Verification
+      count_pass_online_finalization: Identity Verification
+      count_pass_via_letter: Identity Verification
+      count_phone_number_record_check_failure: Identity Verification
+      count_selfie_ux: Identity Verification
+      count_skip_preverified_finalization: Identity Verification
+      count_temporary_technical_issues: Identity Verification
+      pct_path_to_access: Identity Verification
+      pct_proofing_success: Identity Verification
     inputs:
       labels:
         team: Team
