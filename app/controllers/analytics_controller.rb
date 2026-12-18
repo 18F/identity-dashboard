@@ -14,7 +14,7 @@ class AnalyticsController < ApplicationController # :nodoc:
         flash[:error] = I18n.t('reports.errors.no_team') if @application_count.zero?
       end
       format.csv do
-        report = AnalyticsReportCsv.new(*three_months_of_reports)
+        report = AnalyticsReportCsv.new(*three_months_of_reports, weekly: weekly_reports)
 
         track_report_exported
         send_data report.report_data_csv, filename: report.filename
@@ -129,5 +129,20 @@ class AnalyticsController < ApplicationController # :nodoc:
       Reports.new(analytic.months_ago(1)),
       Reports.new(analytic.months_ago(2)),
     ]
+  end
+
+  def weekly_reports
+    @weekly_reports ||= if weekly_reports_available?
+                          analytic.weeks_in_month.map { |week| Reports.new(week) }
+                        else
+                          []
+                        end
+  end
+
+  # Weekly data is still being validated, so it is limited to Login.gov Admins for now
+  def weekly_reports_available?
+    policy(analytic).weekly_columns? &&
+      analytic.config.present? &&
+      AnalyticsReportStorage.weekly_reports?(analytic.config.issuer)
   end
 end

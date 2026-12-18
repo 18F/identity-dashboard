@@ -25,6 +25,19 @@ class AnalyticsReportStorage
       '{}'
     end
 
+    # S3 has no real folders, so "does the folder exist" means "is there at least one object
+    # under this prefix". One object is enough, hence max_keys: 1.
+    #
+    # @param key [String] the object prefix. Example: 'v2/1234/weekly'
+    # @return [Boolean] whether any object exists under that prefix
+    def folder_exist?(key)
+      s3_client.list_objects_v2(
+        bucket: service_config[:bucket],
+        prefix: "#{service_config[:prefix]}/#{key}/",
+        max_keys: 1,
+      ).key_count.positive?
+    end
+
     private
 
     def s3_client

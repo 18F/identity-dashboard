@@ -41,4 +41,24 @@ RSpec.describe AnalyticsReportStorage::S3 do
       end
     end
   end
+
+  describe '#folder_exist?' do
+    let(:test_prefix) { "random_prefix#{rand(10..1000)}" }
+
+    it 'lists at most one object under the prefix' do
+      expect(client_with_stubs).to receive(:list_objects_v2).with(
+        bucket: described_class.default_config[:bucket],
+        prefix: "#{described_class.default_config[:prefix]}/#{test_prefix}/",
+        max_keys: 1,
+      ).and_return(double(key_count: 1))
+
+      expect(described_class.new.folder_exist?(test_prefix)).to be(true)
+    end
+
+    it 'is false when no object exists under the prefix' do
+      allow(client_with_stubs).to receive(:list_objects_v2).and_return(double(key_count: 0))
+
+      expect(described_class.new.folder_exist?(test_prefix)).to be(false)
+    end
+  end
 end

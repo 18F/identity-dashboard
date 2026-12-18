@@ -12,5 +12,10 @@ class AnalyticPolicy < BasePolicy
     index?
   end
 
+  # Weekly data in the CSV export is still being validated, limited to Login.gov admins for now
+  def weekly_columns?
+    user_has_login_admin_role?
+  end
+
   # Analytic is not currently a db-backed model, so we can skip the Scope child class for now
 end
