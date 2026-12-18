@@ -55,6 +55,7 @@
     "count_pass_ipp": 0,
     "count_pass_via_letter": 0,
     "count_blocked_document_upload_ux": 0,
+    "count_proofing_handoff_friction": 0,
     "count_selfie_ux": 0,
     "count_identity_resolution_attribute_mismatch": 0,
     "count_phone_number_record_check_failure": 0,

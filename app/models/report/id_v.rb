@@ -3,6 +3,7 @@ module Report
   class IdV < Report::Base
     FRICTION_POINT_KEYS = %w[
       blocked_document_upload_ux
+      proofing_handoff_friction
       selfie_ux
       identity_resolution_attribute_mismatch
       phone_number_record_check_failure

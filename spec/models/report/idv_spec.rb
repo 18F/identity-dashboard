@@ -164,6 +164,7 @@ describe Report::IdV do
         type: :bar_chart,
         data: [
           ['Document Upload UX', 3],
+          ['Proofing and Handoff Finalization Issue', 2],
           ['Selfie UX Issue', 1],
           ['Identity Resolution Attribute Mismatch', 2],
           ['Phone Number Record Check Failure', 1],
@@ -217,6 +218,7 @@ describe Report::IdV do
         'count_pass_ipp' => 0,
         'count_pass_via_letter' => 0,
         'count_blocked_document_upload_ux' => 0,
+        'count_proofing_handoff_friction' => 0,
         'count_selfie_ux' => 0,
         'count_identity_resolution_attribute_mismatch' => 0,
         'count_phone_number_record_check_failure' => 0,
@@ -290,6 +292,7 @@ describe Report::IdV do
         type: :bar_chart,
         data: [
           ['Document Upload UX', nil],
+          ['Proofing and Handoff Finalization Issue', nil],
           ['Selfie UX Issue', nil],
           ['Identity Resolution Attribute Mismatch', nil],
           ['Phone Number Record Check Failure', nil],
@@ -343,6 +346,7 @@ describe Report::IdV do
         'count_pass_ipp' => nil,
         'count_pass_via_letter' => nil,
         'count_blocked_document_upload_ux' => nil,
+        'count_proofing_handoff_friction' => nil,
         'count_selfie_ux' => nil,
         'count_identity_resolution_attribute_mismatch' => nil,
         'count_phone_number_record_check_failure' => nil,
