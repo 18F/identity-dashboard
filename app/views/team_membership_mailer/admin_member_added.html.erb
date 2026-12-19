@@ -1,0 +1,16 @@
+<p><%= t('.intro') %></p>
+<p>
+  <%= t(
+        '.mistake_html',
+        manage_link: link_to(t('.manage_users'), team_users_url(@team)),
+        portal_label: @portal_label,
+      ) %>
+</p>
+<%= render 'summary',
+           lead: t(
+             '.added_by',
+             user_email: @user.email,
+             admin_email: @actor.email,
+             added_at: @added_at,
+           ),
+           rows: [t('.added_to', team: @team.name), t('.assigned', role: @role_name)] %>
