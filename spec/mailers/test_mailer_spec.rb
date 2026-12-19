@@ -41,6 +41,7 @@ RSpec.describe TestMailer do
   it 'wraps the text body in the shared mailer chrome' do
     text = mail.text_part.body.to_s
 
+    expect(text).to start_with("#{t('mailer.portal_name_sandbox')}\n")
     expect(text).to include(t('mailer.no_reply'))
     expect(text).to include('https://partners.login.gov/hc/en-us/requests/new')
     expect(text).to include(t('mailer.about'))

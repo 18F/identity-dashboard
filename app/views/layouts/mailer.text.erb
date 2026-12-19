@@ -1,12 +1,11 @@
 <% if IdentityConfig.store.prod_like_env %>
-  <%= t('mailer.portal_name_production') %>
+<%= t('mailer.portal_name_production') %>
 <% else %>
-  <%= t('mailer.portal_name_sandbox') %>
+<%= t('mailer.portal_name_sandbox') %>
 <% end %>
 
 <% unless @hide_title %>
-
-  <%= @header || message.subject %>
+<%= @header || message.subject %>
 <% end %>
 
 <%= yield %>
