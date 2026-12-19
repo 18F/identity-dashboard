@@ -12,6 +12,14 @@ class TeamMembershipMailerPreview < ActionMailer::Preview
     TeamMembershipMailer.admin_members_added(actor, samples, actor:)
   end
 
+  def member_removed
+    TeamMembershipMailer.member_removed(membership, actor:)
+  end
+
+  def admin_member_removed
+    TeamMembershipMailer.admin_member_removed(actor, membership, actor:)
+  end
+
   private
 
   def sample
