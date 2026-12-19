@@ -143,6 +143,7 @@ class Teams::UsersController < AuthenticatedController
   end
 
   def redirect_after_create(created_memberships)
+    TeamMembershipAddedMail.deliver(created_memberships, actor: current_user)
     emails = created_memberships.map { |m| m.user.email }.join(', ')
     flash[:success] = I18n.t('teams.users.create.success', email: emails)
     if params[:wizard].present?
