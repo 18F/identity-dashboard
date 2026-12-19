@@ -46,13 +46,13 @@ class Teams::UsersController < AuthenticatedController
     authorize TeamMembership.new(team:), :create?
 
     needs_confirmation = confirmation_needed_entries(users_params)
-    created_memberships = needs_confirmation.empty? ? save_team_memberships(users_params) : []
+    @created_memberships = needs_confirmation.empty? ? save_team_memberships(users_params) : []
 
     if @errors.any? || needs_confirmation.any?
       render_new_with_confirmation(needs_confirmation) and return
     end
 
-    redirect_after_create(created_memberships)
+    redirect_after_create(@created_memberships)
   rescue ActiveRecord::RecordInvalid => err
     redirect_with_duplicate_email_error(err)
   end
@@ -134,6 +134,7 @@ class Teams::UsersController < AuthenticatedController
   end
 
   def render_new_with_confirmation(needs_confirmation)
+    TeamMembershipAddedMail.deliver(@created_memberships, actor: current_user)
     if params[:wizard].present?
       @show_wizard = true
       @steps = TeamsController::WIZARD_STEPS
