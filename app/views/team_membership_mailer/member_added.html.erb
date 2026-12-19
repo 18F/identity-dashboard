@@ -1,0 +1,15 @@
+<p>
+  <%= t('.access_html', portal_link: link_to(@portal_label, root_url)) %>
+</p>
+<p>
+  <%= t('.create_account_html', login_link: link_to(t('.login_gov'), t('mailer.about_url'))) %>
+</p>
+<p><%= t('.mistake') %></p>
+<%= render 'summary',
+           lead: t(
+             '.added_by',
+             user_email: @user.email,
+             admin_email: @actor.email,
+             added_at: @added_at,
+           ),
+           rows: [t('.added_to', team: @team.name), t('.assigned', role: @role_name)] %>

@@ -1,0 +1,12 @@
+<%= t('.intro') %>
+
+<%= t('.mistake_html', manage_link: t('.manage_users'), portal_label: @portal_label) %>
+<%= team_users_url(@team) %>
+
+<%= t('.group_lead', team: @team.name, admin_email: @actor.email, added_at: @added_at) %>
+<% @role_groups.each do |role_name, group| %>
+<%= t('.added_as', role: role_name) %>
+<% group.each do |membership| %>
+<%= membership.user.email %>
+<% end %>
+<% end %>

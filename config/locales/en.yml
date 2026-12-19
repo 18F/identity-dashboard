@@ -186,9 +186,35 @@ en:
     portal_name_sandbox: Sandbox Partner Portal
     privacy_policy: Privacy policy
     privacy_url: https://www.login.gov/policy/
+    portal_label: Login.gov %{portal_name}
     sent_at: Sent at %{formatted_timestamp}
     welcome:
       subject: Welcome to portal.login.gov
+  team_membership_mailer:
+    member_added:
+      subject: You have been added to a team in the %{portal_label}
+      access_html: You now have access to view the team's integration configurations in the %{portal_link}.
+      create_account_html: If you don't have a %{login_link} account, you will need to create one.
+      login_gov: Login.gov
+      mistake: If this was a mistake, contact your team admin.
+      added_by: "%{user_email} added by %{admin_email} at %{added_at}"
+      added_to: Added to %{team}
+      assigned: Assigned %{role} access
+    admin_member_added:
+      subject: New team member added to your team in the %{portal_label}
+      intro: This user was added to your team and can view its integration configurations.
+      mistake_html: If this was a mistake, %{manage_link} in the %{portal_label}.
+      manage_users: manage your team's users
+      added_by: "%{user_email} added by %{admin_email} at %{added_at}"
+      added_to: Added to %{team}
+      assigned: Assigned %{role} access
+    admin_members_added:
+      subject: "%{count} new team members added to your team in the %{portal_label}"
+      intro: These users were added to your team and can view its integration configurations.
+      mistake_html: If this was a mistake, %{manage_link} in the %{portal_label}.
+      manage_users: manage your team's users
+      group_lead: New users added to %{team} by %{admin_email} at %{added_at}
+      added_as: Added as %{role}
   notices:
     confirm_delete: Are you sure you want to delete this user?
     service_provider_deleted: <p class="usa-alert__text margin-left-3">Success! You have deleted <span class="text-bold">%{issuer}</span></p>
