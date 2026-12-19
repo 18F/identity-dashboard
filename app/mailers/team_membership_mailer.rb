@@ -17,6 +17,16 @@ class TeamMembershipMailer < ApplicationMailer
     mail(to: admin.email, subject: added_subject('admin_members_added', count: @count))
   end
 
+  def member_removed(membership, actor:)
+    assign_added(membership, actor)
+    mail(to: membership.user.email, subject: added_subject('member_removed'))
+  end
+
+  def admin_member_removed(admin, membership, actor:)
+    assign_added(membership, actor)
+    mail(to: admin.email, subject: added_subject('admin_member_removed'))
+  end
+
   private
 
   def assign_portal

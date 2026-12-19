@@ -219,6 +219,17 @@ en:
       manage_users: manage your team's users
       group_lead: New users added to %{team} by %{admin_email} at %{added_at}
       added_as: Added as %{role}
+    member_removed:
+      subject: You have been removed from a team in the %{portal_label}
+      mistake: If this was a mistake, contact your team admin.
+    admin_member_removed:
+      subject: Team member removed from your team in the %{portal_label}
+      intro: This user will no longer have access to your team including the integration configurations.
+      mistake_html: If this was a mistake, %{manage_link} in the %{portal_label}.
+      manage_users: manage your team's users
+      removed_by: "%{user_email} removed by %{admin_email} at %{removed_at}"
+      removed_from: Removed from %{team}
+      access_revoked: "%{role} access revoked"
   notices:
     confirm_delete: Are you sure you want to delete this user?
     service_provider_deleted: <p class="usa-alert__text margin-left-3">Success! You have deleted <span class="text-bold">%{issuer}</span></p>

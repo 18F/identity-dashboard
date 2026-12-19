@@ -1,0 +1,16 @@
+<p><%= t('.intro') %></p>
+<p>
+  <%= t(
+        '.mistake_html',
+        manage_link: link_to(t('.manage_users'), team_users_url(@team)),
+        portal_label: @portal_label,
+      ) %>
+</p>
+<%= render 'summary',
+           lead: t(
+             '.removed_by',
+             user_email: @user.email,
+             admin_email: @actor.email,
+             removed_at: @added_at,
+           ),
+           rows: [t('.removed_from', team: @team.name), t('.access_revoked', role: @role_name)] %>
