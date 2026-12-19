@@ -1,11 +1,144 @@
-<!DOCTYPE html>
-<html>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <meta name="viewport" content="width=device-width">
-    <title><%= message.subject %></title>
+    <meta content="text/html; charset=utf-8" http-equiv="Content-Type">
+    <meta content="width=device-width" name="viewport">
+    <%= stylesheet_link_tag 'email' %>
+    <title><%= @header || message.subject %></title>
   </head>
   <body>
-    <%= yield %>
+    <table class="body" bgcolor="#ebf3fa" width="100%" cellpadding="0" cellspacing="0" role="presentation">
+      <tbody>
+        <tr>
+          <td align="center" class="float-center" valign="top">
+            <center>
+              <table class="spacer" role="presentation">
+                <tbody>
+                  <tr>
+                    <td class="s10" height="10px">&nbsp;</td>
+                  </tr>
+                </tbody>
+              </table>
+              <table class="container float-center" bgcolor="#ffffff" width="580" cellpadding="0" cellspacing="0" role="presentation">
+                <tbody>
+                  <tr>
+                    <td>
+                      <table class="spacer" role="presentation">
+                        <tbody>
+                          <tr>
+                            <td class="s60" height="60px">&nbsp;</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                        <tbody>
+                          <tr>
+                            <th class="columns" align="left">
+                              <%= image_tag(
+                                    attachments['logo.png'].url,
+                                    size: '142x19',
+                                    style: 'width: 142px; height: 19px;',
+                                    alt: t('mailer.logo'),
+                                  ) %>
+                              <p class="portal-name">
+                                <% if IdentityConfig.store.prod_like_env %>
+                                  <%= t('mailer.portal_name_production') %>
+                                <% else %>
+                                  <%= t('mailer.portal_name_sandbox') %>
+                                <% end %>
+                              </p>
+                            </th>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                        <tbody>
+                          <tr>
+                            <th class="columns" align="left">
+                              <table class="spacer" role="presentation">
+                                <tbody>
+                                  <tr>
+                                    <td class="s30" height="30px">&nbsp;</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                              <% unless @hide_title %>
+                                <h1><%= @header || message.subject %></h1>
+                              <% end %>
+                              <%= yield %>
+                              <table class="spacer" role="presentation">
+                                <tbody>
+                                  <tr>
+                                    <td class="s30" height="30px">&nbsp;</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </th>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                        <tbody>
+                          <tr>
+                            <th class="columns" align="left">
+                              <p>
+                                <%= t('mailer.no_reply') %>
+                                <%= t(
+                                      'mailer.help_html',
+                                      link_html: link_to(
+                                        t('mailer.help_url_text'),
+                                        t('mailer.help_url'),
+                                      ),
+                                    ) %>
+                              </p>
+                            </th>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                        <tbody>
+                          <tr>
+                            <th class="columns" align="left">
+                              <table class="hr" width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                                <tr>
+                                  <th>&nbsp;</th>
+                                </tr>
+                              </table>
+                              <p>
+                                <%= link_to(t('mailer.about'), t('mailer.about_url')) %>
+                                &nbsp;|&nbsp;
+                                <%= link_to(t('mailer.privacy_policy'), t('mailer.privacy_url')) %>
+                              </p>
+                              <p>
+                                <%= t(
+                                      'mailer.sent_at',
+                                      formatted_timestamp: Time.zone.now.iso8601(6),
+                                    ) %>
+                              </p>
+                            </th>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <table class="spacer" role="presentation">
+                        <tbody>
+                          <tr>
+                            <td class="s30" height="30px">&nbsp;</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </center>
+          </td>
+        </tr>
+      </tbody>
+      <div style="display:none; white-space:nowrap; font:15px courier; line-height:0;">
+        &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0;
+        &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0;
+        &#xA0; &#xA0; &#xA0; &#xA0;
+      </div>
+    </table>
   </body>
 </html>
