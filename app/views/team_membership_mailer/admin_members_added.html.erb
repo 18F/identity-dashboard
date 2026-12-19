@@ -1,0 +1,31 @@
+<p><%= t('.intro') %></p>
+<p>
+  <%= t(
+        '.mistake_html',
+        manage_link: link_to(t('.manage_users'), team_users_url(@team)),
+        portal_label: @portal_label,
+      ) %>
+</p>
+<table class="summary" width="100%" cellpadding="0" cellspacing="0" role="presentation">
+  <tbody>
+    <tr>
+      <td class="summary-cell" bgcolor="#f0f0f0" style="padding: 12px 16px;">
+        <%= t('.group_lead', team: @team.name, admin_email: @actor.email, added_at: @added_at) %>
+      </td>
+    </tr>
+    <% @role_groups.each do |role_name, group| %>
+      <tr>
+        <td class="summary-cell" bgcolor="#ffffff" style="padding: 12px 16px; border: 1px solid #dfe1e2;">
+          <%= t('.added_as', role: role_name) %>
+        </td>
+      </tr>
+      <% group.each do |membership| %>
+        <tr>
+          <td class="summary-cell" bgcolor="#ffffff" style="padding: 12px 16px; border: 1px solid #dfe1e2;">
+            <%= membership.user.email %>
+          </td>
+        </tr>
+      <% end %>
+    <% end %>
+  </tbody>
+</table>
