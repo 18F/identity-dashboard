@@ -1,0 +1,85 @@
+require 'rails_helper'
+
+RSpec.describe 'layouts/mailer.html.erb' do
+  let(:subject_line) { 'Login.gov Partner Portal test email' }
+  let(:message) { instance_double(Mail::Message, subject: subject_line) }
+  let(:logo) { instance_double(Mail::Part, url: 'cid:logo.png@test.mail') }
+  let(:prod_like_env) { false }
+
+  before do
+    allow(IdentityConfig.store).to receive(:prod_like_env).and_return(prod_like_env)
+    without_partial_double_verification do
+      allow(view).to receive(:message).and_return(message)
+      allow(view).to receive(:attachments).and_return({ 'logo.png' => logo })
+    end
+    render template: 'layouts/mailer'
+  end
+
+  it 'includes the message subject as the title' do
+    expect(rendered).to have_title subject_line
+  end
+
+  it 'includes the app logo with Login.gov alt text' do
+    expect(rendered).to have_css("img[src='cid:logo.png@test.mail']")
+    expect(rendered).to have_css("img[alt='#{t('mailer.logo')}']")
+  end
+
+  it 'does not use an SVG image' do
+    expect(rendered).to_not have_css('img[src$=".svg"]')
+  end
+
+  it 'does not include the design-mockup star' do
+    expect(rendered).to_not have_css('[class*="star"]')
+    expect(rendered).to_not include('★')
+  end
+
+  it 'includes a request to not reply to this message' do
+    expect(rendered).to have_content(t('mailer.no_reply'))
+  end
+
+  it 'includes the support text and help desk link' do
+    expect(rendered).to have_content('If you need help, visit')
+    expect(rendered).to have_link(
+      'partners.login.gov/hc/en-us/requests/new',
+      href: 'https://partners.login.gov/hc/en-us/requests/new',
+    )
+  end
+
+  it 'includes a link to About Login.gov' do
+    expect(rendered).to have_link(
+      t('mailer.about'),
+      href: 'https://www.login.gov',
+    )
+  end
+
+  it 'includes a link to the privacy policy' do
+    expect(rendered).to have_link(
+      t('mailer.privacy_policy'),
+      href: 'https://www.login.gov/policy/',
+    )
+  end
+
+  it 'includes a sent-at timestamp' do
+    expect(rendered).to have_content('Sent at')
+  end
+
+  it 'includes the message subject as a heading' do
+    expect(rendered).to have_css('h1', text: subject_line)
+  end
+
+  context 'when prod_like_env is false' do
+    it 'labels the mail as Sandbox Partner Portal' do
+      expect(rendered).to have_content(t('mailer.portal_name_sandbox'))
+      expect(rendered).to_not have_content(t('mailer.portal_name_production'))
+    end
+  end
+
+  context 'when prod_like_env is true' do
+    let(:prod_like_env) { true }
+
+    it 'labels the mail as Production Partner Portal' do
+      expect(rendered).to have_content(t('mailer.portal_name_production'))
+      expect(rendered).to_not have_content(t('mailer.portal_name_sandbox'))
+    end
+  end
+end

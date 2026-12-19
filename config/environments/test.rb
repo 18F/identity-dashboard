@@ -48,6 +48,10 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: 'www.example.com' }
 
+  # Cover the /rails/mailers preview chrome (full-height iframe) in request specs.
+  config.action_mailer.show_previews = true
+  config.action_mailer.preview_paths << Rails.root.join('spec/mailers/previews').to_s
+
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr
 
