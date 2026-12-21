@@ -49,7 +49,7 @@ class PromotionRequestsController < AuthenticatedController
   def flash_zendesk_status(zendesk_response)
     if zendesk_response[:status] == :success
       flash[:success] = "Request submitted. #{zendesk_response[:ticket_message]} " \
-        "Messages and replies will be sent to #{current_user.email}."
+        "Be sure to check your email inbox at #{current_user.email} for status updates from our administrators."
     else
       errors = zendesk_response[:errors]
       test_value = [errors.initial_text, *errors.remaining_text]
