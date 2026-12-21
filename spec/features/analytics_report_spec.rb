@@ -285,6 +285,14 @@ describe 'reporting feature basics' do
           access_title = access_path.find_all('text')[0].text
           channels_title = channels.find_all('text')[0].text
           friction_title = friction.find_all('text')[0].text
+          friction_types = [
+            'Document Upload UX',
+            'Proofing and Handoff Finalization Issue',
+            'Selfie UX Issue',
+            'Identity Resolution Attribute Mismatch',
+            'Phone Number Record Check Failure',
+            'Temporary Technical Issue',
+          ]
 
           expect(proofing_title).to eq('Proofing Success Rate')
           expect(access_title).to eq('Path to Access Rate')
@@ -319,14 +327,7 @@ describe 'reporting feature basics' do
           squish = ->(text) { text.gsub(/[[:space:]\u200b]/, '') }
           friction_text = friction_labels.map { |label| squish.call(label.text) }
 
-          expect(friction_text).to match_array([
-                                                 'Document Upload UX',
-                                                 'Proofing and Handoff Finalization Issue',
-                                                 'Selfie UX Issue',
-                                                 'Identity Resolution Attribute Mismatch',
-                                                 'Phone Number Record Check Failure',
-                                                 'Temporary Technical Issue',
-                                               ].map { |label| squish.call(label) })
+          expect(friction_text).to match_array(friction_types.map { |label| squish.call(label) })
         end
 
         it 'can show Authentication tab data', :js do

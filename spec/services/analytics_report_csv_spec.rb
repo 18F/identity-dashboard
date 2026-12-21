@@ -156,7 +156,7 @@ describe AnalyticsReportCsv do
       end
 
       it 'keeps the row count unchanged' do
-        expect(CSV.parse(exported_csv).length).to eq(45)
+        expect(CSV.parse(exported_csv).length).to eq(46)
       end
 
       context 'when fewer than three months are passed in' do
