@@ -41,15 +41,15 @@ GIT
 
 GIT
   remote: https://github.com/18f/omniauth_login_dot_gov.git
-  revision: 616a865a0d2ac8b5e01c07a5809bc37a10cfc42b
+  revision: 73b4ea91a7908ecf565953df5a9ce0a6ffe504c9
   branch: main
   specs:
-    omniauth_login_dot_gov (2.2.0)
+    omniauth_login_dot_gov (3.0.0)
       faraday (~> 2.0)
       json-jwt (~> 1.11)
-      jwt (~> 2.2)
+      jwt (~> 3.2)
       multi_json (~> 1.14)
-      omniauth (~> 2.0)
+      omniauth (~> 2.1)
 
 GIT
   remote: https://github.com/teamcapybara/capybara.git
@@ -227,7 +227,7 @@ GEM
     crack (1.0.0)
       bigdecimal
       rexml
-    crass (1.0.8)
+    crass (1.0.10)
     cssbundling-rails (1.4.1)
       railties (>= 6.0.0)
     csv (3.3.0)
@@ -310,7 +310,7 @@ GEM
       faraday (~> 2.0)
       faraday-follow_redirects
     jsonapi-renderer (0.2.2)
-    jwt (2.10.3)
+    jwt (3.5.0)
       base64
     kaminari (1.2.2)
       activesupport (>= 4.1.0)
@@ -378,7 +378,7 @@ GEM
     nokogiri (1.19.7)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
-    omniauth (2.4.1)
+    omniauth (2.4.3)
       hashie (>= 3.5.2)
       logger
       rack (>= 2.2.8)
