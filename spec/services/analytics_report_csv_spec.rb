@@ -79,7 +79,7 @@ describe AnalyticsReportCsv do
 
     it 'outputs expected data' do
       csv = CSV.parse(exported_csv)
-      expect(csv.length).to eq(45)
+      expect(csv.length).to eq(46)
       expect(csv[0]).to eq(['', 'Category', 'Description',
                             'Requested Month', 'Prior Month', 'Two Months Prior'])
 
@@ -101,9 +101,18 @@ describe AnalyticsReportCsv do
           '73679', '62232', '51881'
         ],
       )
-      expect(csv[29][0]).to eq('Phone Number Record Check Failure')
-      expect(csv[29][3]).to eq('2155')
-      expect(csv[39]).to eq(
+      expect(csv[27]).to eq(
+        [
+          'Proofing and Handoff Finalization Issue',
+          'Identity Verification',
+          'Number of attempts where the user was unable to complete identity verification due ' \
+            'to an issue on the final step',
+          '889', '704', '612'
+        ],
+      )
+      expect(csv[30][0]).to eq('Phone Number Record Check Failure')
+      expect(csv[30][3]).to eq('2155')
+      expect(csv[40]).to eq(
         ['SMS', 'Authentication', 'Proportion of successful authentications using SMS',
          '0.3777', '0.3826', '0.3788'],
       )
@@ -147,7 +156,7 @@ describe AnalyticsReportCsv do
       end
 
       it 'keeps the row count unchanged' do
-        expect(CSV.parse(exported_csv).length).to eq(45)
+        expect(CSV.parse(exported_csv).length).to eq(46)
       end
 
       context 'when fewer than three months are passed in' do
@@ -228,7 +237,7 @@ reports: { descriptions: { count_active_users: nil } })
 
       it 'only outputs data for that month' do
         csv = CSV.parse(exported_csv)
-        expect(csv.length).to eq(45)
+        expect(csv.length).to eq(46)
         # This currently does not change the headers. We could, but I'm skipping it for now for
         # YAGNI reasons
         expect(csv[1]).to eq(['Start Date', '', 'First day of the reporting period', '2026-07-01'])

@@ -255,7 +255,7 @@ describe 'reporting feature basics' do
 
           expect(response_headers['content-type']).to start_with('text/csv')
           csv_response = CSV.parse(body)
-          expect(csv_response.length).to eq(45)
+          expect(csv_response.length).to eq(46)
           expect(csv_response[0]).to eq(['', 'Category', 'Description',
                                          'Requested Month', 'Prior Month', 'Two Months Prior'])
           expect(csv_response[1]).to eq(
@@ -285,6 +285,14 @@ describe 'reporting feature basics' do
           access_title = access_path.find_all('text')[0].text
           channels_title = channels.find_all('text')[0].text
           friction_title = friction.find_all('text')[0].text
+          friction_types = [
+            'Document Upload UX',
+            'Proofing and Handoff Finalization Issue',
+            'Selfie UX Issue',
+            'Identity Resolution Attribute Mismatch',
+            'Phone Number Record Check Failure',
+            'Temporary Technical Issue',
+          ]
 
           expect(proofing_title).to eq('Proofing Success Rate')
           expect(access_title).to eq('Path to Access Rate')
@@ -312,14 +320,14 @@ describe 'reporting feature basics' do
                                                       'In-Person Proofing',
                                                       'Physical Letter',
                                                     ])
-          friction_text = friction_labels.map(&:text)
+          # Highcharts does not render these labels in data order, and the order it picks shifts
+          # with the chromedriver window size, so compare them as a set. Wrapped labels also come
+          # back with inconsistent spacing (sometimes a zero-width space, sometimes no separator
+          # at all), so strip whitespace out of both sides before comparing.
+          squish = ->(text) { text.gsub(/[[:space:]\u200b]/, '') }
+          friction_text = friction_labels.map { |label| squish.call(label.text) }
 
-          expect(friction_text[0]).to eq('Document Upload UX')
-          expect(friction_text[1]).to eq('Temporary Technical Issue')
-          expect(friction_text[2]).to eq('Selfie UX Issue')
-          # These sometime have a zero-width space. It varies based on the chromdriver window size
-          expect(friction_text[3]).to match(/Identity\sResolution\sAttribute\s?Mismatch/)
-          expect(friction_text[4]).to match(/Phone Number Record Check\s?Failure/)
+          expect(friction_text).to match_array(friction_types.map { |label| squish.call(label) })
         end
 
         it 'can show Authentication tab data', :js do
