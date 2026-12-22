@@ -11,8 +11,8 @@ RSpec.describe ZendeskErrors do
     end
 
     it 'returns some message in case of a failure state with no known errors' do
-      expect(subject.initial_text).to eq('errors.zendesk.unknown')
-      expect(subject.remaining_text).to eq(['errors.zendesk.try_manually_html'])
+      expect(subject.initial_text).to eq('errors.unknown')
+      expect(subject.remaining_text).to eq(['zendesk.errors.try_manually_html'])
     end
   end
 
@@ -35,12 +35,12 @@ RSpec.describe ZendeskErrors do
                                                 'Application Description: is invalid'])
       expect(subject.messages).to eq(['Application URL: is invalid',
                                       'Application Description: is invalid'])
-      expect(subject.initial_text).to eq('errors.zendesk.service_provider_fix')
+      expect(subject.initial_text).to eq('zendesk.errors.service_provider_fix')
       expect(subject.remaining_text).to eq(
         [
           'Application URL: is invalid',
           'Application Description: is invalid',
-          'errors.zendesk.try_again',
+          'errors.try_again',
         ],
       )
     end
@@ -64,9 +64,9 @@ RSpec.describe ZendeskErrors do
     it 'returns unrecoverable error information' do
       expect(subject.unrecoverable_errors).to eq(['Partner Portal Configuration URL: is invalid'])
       expect(subject.messages).to eq(['Partner Portal Configuration URL: is invalid'])
-      expect(subject.initial_text).to eq('errors.zendesk.unavailable')
+      expect(subject.initial_text).to eq('zendesk.errors.unavailable')
       expect(subject.remaining_text).to eq(
-        ['Partner Portal Configuration URL: is invalid', 'errors.zendesk.try_manually_html'],
+        ['Partner Portal Configuration URL: is invalid', 'zendesk.errors.try_manually_html'],
       )
     end
   end

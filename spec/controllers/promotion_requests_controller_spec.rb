@@ -32,8 +32,9 @@ RSpec.describe PromotionRequestsController do
       expect(redirect_to_url).to eq(service_provider_url(sp))
 
       expect(flash[:success]).to include("Ticket ##{expected_ticket_id}")
+      email = user.email
       expect(flash[:success]).to include(
-        "has been created on your behalf. Messages and replies will be sent to #{user.email}.",
+        "has been created on your behalf. #{I18n.t('zendesk.check_your_email', email:)}",
       )
     end
 
@@ -67,8 +68,10 @@ RSpec.describe PromotionRequestsController do
         expect(redirect_to_url).to eq(service_provider_url(sp))
 
         expect(flash[:success]).to include(expected_message)
+
+        email = user.email
         expect(flash[:success]).to include(
-          "has been created on your behalf. Messages and replies will be sent to #{user.email}.",
+          "has been created on your behalf. #{I18n.t('zendesk.check_your_email', email:)}",
         )
       end
 
@@ -87,9 +90,9 @@ RSpec.describe PromotionRequestsController do
         expect(redirect_to_url).to eq(service_provider_url(sp))
 
         expect(flash[:error]).to eq(
-          ['errors.zendesk.service_provider_fix',
+          ['zendesk.errors.service_provider_fix',
            'Application URL: is invalid',
-           'errors.zendesk.try_again'],
+           'errors.try_again'],
         )
       end
     end

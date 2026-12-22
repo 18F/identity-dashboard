@@ -29,7 +29,8 @@ feature 'requesting a promotion to production' do
 
       expect(page).to have_content(
         "Request submitted. Ticket ##{expected_id} has been created on your behalf. " \
-        "Messages and replies will be sent to #{partner_admin.email}",
+        "Be sure to check your email inbox at #{partner_admin.email} for " \
+        'status updates from our administrators.',
       )
     end
 
