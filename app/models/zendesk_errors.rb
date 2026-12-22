@@ -52,11 +52,11 @@ class ZendeskErrors
 
   # @return String
   def initial_text
-    return 'errors.zendesk.unavailable' if unrecoverable_errors.any?
+    return 'zendesk.errors.unavailable' if unrecoverable_errors.any?
 
-    return 'errors.zendesk.unknown' unless any?
+    return 'errors.unknown' unless any?
 
-    'errors.zendesk.service_provider_fix'
+    'zendesk.errors.service_provider_fix'
   end
 
   # @return String
@@ -70,9 +70,9 @@ class ZendeskErrors
   #
   # @return String
   def final_message
-    return 'errors.zendesk.try_again' if any? && unrecoverable_errors.none?
+    return 'errors.try_again' if any? && unrecoverable_errors.none?
 
-    'errors.zendesk.try_manually_html'
+    'zendesk.errors.try_manually_html'
   end
 
   private

@@ -28,8 +28,9 @@ feature 'requesting a promotion to production' do
       click_on 'Submit Request'
 
       expect(page).to have_content(
-        "Request submitted successfully. Ticket ##{expected_id} has been created on your behalf, " \
-        "replies will be sent to #{partner_admin.email}",
+        "Request submitted. Ticket ##{expected_id} has been created on your behalf. " \
+        "Be sure to check your email inbox at #{partner_admin.email} for " \
+        'status updates from our administrators.',
       )
     end
 
@@ -171,6 +172,7 @@ feature 'requesting a promotion to production' do
              { id: 23180053076628, value: sp.issuer },
              { id: 20697165967508, value: false }, { id: 4417169610388, value: 'new_integration' },
              { id: 4418367585684, value: 'on' },
+             { id: 47413067795604, value: 'on' },
              { id: 4417494977300, value: sp.ial == 1 ? 'ial1' : 'idv' },
              { id: 4417940288916, value: 'https://localhost' },
              { id: 14323206118676, value: 'general_public' },
@@ -182,7 +184,7 @@ feature 'requesting a promotion to production' do
              { id: 4417948190868, value: 'Pam Manager - 555 555 5432' },
              { id: 14326923502100, value: 'yes' },
              { id: 4417940248340, value: 'Tracy Suber - 555 555 9876' },
-             { id: 4417948129556, value: "http://127.0.0.1/service_providers/#{sp.id}" }]
+             { id: 4417948129556, value: "https://127.0.0.1/service_providers/#{sp.id}" }]
     } }
   end
 end

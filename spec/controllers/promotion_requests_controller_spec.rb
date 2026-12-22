@@ -32,8 +32,9 @@ RSpec.describe PromotionRequestsController do
       expect(redirect_to_url).to eq(service_provider_url(sp))
 
       expect(flash[:success]).to include("Ticket ##{expected_ticket_id}")
+      email = user.email
       expect(flash[:success]).to include(
-        "has been created on your behalf, replies will be sent to #{user.email}.",
+        "has been created on your behalf. #{I18n.t('zendesk.check_your_email', email:)}",
       )
     end
 
@@ -53,9 +54,12 @@ RSpec.describe PromotionRequestsController do
       end
 
       it 'can redirect with a success response' do
+        expected_message = "Ticket ##{rand(10..1000)} has been created on your behalf."
         expect(request_mock).to receive(:create_ticket)
           .with(no_args)
-          .and_return({ status: :success, ticket_id: expected_ticket_id })
+          .and_return({ status: :success,
+                        ticket_id: expected_ticket_id,
+                        ticket_message: expected_message })
         allow(request_mock).to receive(:portal_url)
 
         post :create, params: test_params
@@ -63,9 +67,11 @@ RSpec.describe PromotionRequestsController do
         expect(response).to have_http_status(:found)
         expect(redirect_to_url).to eq(service_provider_url(sp))
 
-        expect(flash[:success]).to include("Ticket ##{expected_ticket_id}")
+        expect(flash[:success]).to include(expected_message)
+
+        email = user.email
         expect(flash[:success]).to include(
-          "has been created on your behalf, replies will be sent to #{user.email}.",
+          "has been created on your behalf. #{I18n.t('zendesk.check_your_email', email:)}",
         )
       end
 
@@ -84,9 +90,9 @@ RSpec.describe PromotionRequestsController do
         expect(redirect_to_url).to eq(service_provider_url(sp))
 
         expect(flash[:error]).to eq(
-          ['errors.zendesk.service_provider_fix',
+          ['zendesk.errors.service_provider_fix',
            'Application URL: is invalid',
-           'errors.zendesk.try_again'],
+           'errors.try_again'],
         )
       end
     end
