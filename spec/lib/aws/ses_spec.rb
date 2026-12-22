@@ -9,20 +9,15 @@ RSpec.describe Aws::SES::Base do
     )
   end
   let(:ses_response) do
-    response = double
-    allow(response).to receive(:message_id).and_return('123abc')
-    response
+    Aws::SES::Types::SendRawEmailResponse.new(message_id: '123abc')
   end
   let(:ses_client) { instance_double(Aws::SES::Client) }
+
+  subject(:delivery_method) { described_class.new(client: ses_client) }
 
   before do
     allow(IdentityConfig.store).to receive(:email_recipient_allowlist).and_return([])
     allow(ses_client).to receive(:send_raw_email).and_return(ses_response)
-
-    stub_const(
-      'Aws::SES::Base::SES_CLIENT_POOL',
-      FakeConnectionPool.new { ses_client },
-    )
   end
 
   it 'is registered as the :ses delivery method' do
@@ -33,7 +28,7 @@ RSpec.describe Aws::SES::Base do
     it 'sends the message to the correct recipients' do
       raw_mail_data = mail.to_s
 
-      subject.deliver!(mail)
+      delivery_method.deliver!(mail)
 
       expect(ses_client).to have_received(:send_raw_email).with(
         raw_message: {
@@ -47,7 +42,7 @@ RSpec.describe Aws::SES::Base do
       allow(IdentityConfig.store).to receive(:ses_configuration_set_name).and_return('abc')
       raw_mail_data = mail.to_s
 
-      subject.deliver!(mail)
+      delivery_method.deliver!(mail)
 
       expect(ses_client).to have_received(:send_raw_email).with(
         raw_message: {
@@ -59,7 +54,7 @@ RSpec.describe Aws::SES::Base do
     end
 
     it 'sets the message id on the mail argument' do
-      subject.deliver!(mail)
+      delivery_method.deliver!(mail)
       expect(mail.header['ses-message-id'].value).to eq('123abc')
     end
 
@@ -72,7 +67,7 @@ RSpec.describe Aws::SES::Base do
       )
       raw_mail_data = mail.to_s
 
-      subject.deliver!(mail)
+      delivery_method.deliver!(mail)
 
       expect(ses_client).to have_received(:send_raw_email).with(
         raw_message: { data: raw_mail_data },
@@ -97,7 +92,7 @@ RSpec.describe Aws::SES::Base do
         )
         raw_mail_data = mail.to_s
 
-        subject.deliver!(mail)
+        delivery_method.deliver!(mail)
 
         expect(ses_client).to have_received(:send_raw_email).with(
           raw_message: { data: raw_mail_data },
@@ -124,7 +119,7 @@ RSpec.describe Aws::SES::Base do
           body: 'body123',
         )
 
-        subject.deliver!(mail)
+        delivery_method.deliver!(mail)
 
         expect(ses_client).to have_received(:send_raw_email).with(
           hash_including(
@@ -136,13 +131,35 @@ RSpec.describe Aws::SES::Base do
       it 'does not call SES when every recipient is off the allowlist' do
         mail = Mail.new(to: 'person@example.com', body: 'body123')
 
-        subject.deliver!(mail)
+        delivery_method.deliver!(mail)
 
         expect(ses_client).to_not have_received(:send_raw_email)
         expect(mail.header['ses-message-id']).to be_nil
         expect(Rails.logger).to have_received(:info).with(
           'SES skipped recipient not on the allowlist: person@example.com',
         )
+      end
+    end
+
+    context 'when Action Mailer constructs the delivery method' do
+      subject(:delivery_method) { described_class.new({}) }
+
+      around do |example|
+        described_class::SES_CLIENT_POOL.reload { |_client| nil }
+        example.run
+      ensure
+        described_class::SES_CLIENT_POOL.reload { |_client| nil }
+      end
+
+      before do
+        allow(Aws::SES::Client).to receive(:new).and_return(ses_client)
+      end
+
+      it 'sends through a client created for the pool' do
+        delivery_method.deliver!(mail)
+
+        expect(Aws::SES::Client).to have_received(:new)
+        expect(ses_client).to have_received(:send_raw_email)
       end
     end
   end
