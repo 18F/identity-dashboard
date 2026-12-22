@@ -21,13 +21,15 @@ module Aws
         )
       end.freeze
 
-      def initialize(*); end
+      def initialize(settings = nil)
+        @client = settings[:client] if settings.is_a?(Hash)
+      end
 
       def deliver(mail)
         params = delivery_params(mail)
         return if params.nil?
 
-        response = SES_CLIENT_POOL.with do |client|
+        response = with_client do |client|
           client.send_raw_email(params)
         end
 
@@ -38,6 +40,12 @@ module Aws
       alias deliver! deliver
 
       private
+
+      def with_client(&)
+        return yield @client if @client
+
+        SES_CLIENT_POOL.with(&)
+      end
 
       def delivery_params(mail)
         # Read recipients before serializing. The raw message omits BCC.
