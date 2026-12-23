@@ -35,6 +35,6 @@
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-mocha": "^11.3.0",
     "globals": "^17.6.0",
-    "jsdom": "^26.1.0"
+    "jsdom": "^29.1.1"
   }
 }
