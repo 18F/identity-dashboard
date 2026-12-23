@@ -8,7 +8,6 @@ auto_account_creation_tlds: '.gov,.mil'
 aws_region: us-west-2
 aws_logo_bucket: changeme
 aws_reports_bucket: changeme
-aws_ses_client_pool_size: 5
 certificate_expiration_warning_period: '60'
 db_pool: '5'
 devise_timeout_minutes: '15'
