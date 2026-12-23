@@ -1,8 +1,4 @@
-<% if IdentityConfig.store.prod_like_env %>
-<%= t('mailer.portal_name_production') %>
-<% else %>
-<%= t('mailer.portal_name_sandbox') %>
-<% end %>
+<%= portal_name %>
 
 <% unless @hide_title %>
 <%= @header || message.subject %>

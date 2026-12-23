@@ -40,13 +40,7 @@
                                     style: 'width: 142px; height: 19px;',
                                     alt: t('mailer.logo'),
                                   ) %>
-                              <p class="portal-name">
-                                <% if IdentityConfig.store.prod_like_env %>
-                                  <%= t('mailer.portal_name_production') %>
-                                <% else %>
-                                  <%= t('mailer.portal_name_sandbox') %>
-                                <% end %>
-                              </p>
+                              <p class="portal-name"><%= portal_name %></p>
                             </th>
                           </tr>
                         </tbody>
