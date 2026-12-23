@@ -53,6 +53,19 @@ describe Teams::UsersController do
     expect(team.users.map(&:email)).to include('valid@gsa.gov')
   end
 
+  it 'sends the add-user notices from the wizard create path' do
+    expect do
+      post :create, params: {
+        team_id: team.id,
+        wizard: true,
+        users: [{ email: 'wizard.member@gsa.gov', role_name: 'partner_developer' }],
+      }
+    end.to change { ActionMailer::Base.deliveries.size }.by(2)
+
+    recipients = ActionMailer::Base.deliveries.map { |message| message.to.first }
+    expect(recipients).to contain_exactly('wizard.member@gsa.gov', user.email)
+  end
+
   it 'does not send while a partner admin still needs confirmation' do
     allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
     salesforce = instance_double(SalesforceService)
