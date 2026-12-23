@@ -29,7 +29,6 @@ class IdentityConfig
       config.add(:aws_reports_bucket, type: :string)
       # The `aws_reports_path` value has to agree with what the reports team and platform team set
       config.add(:aws_reports_path, type: :string, allow_nil: true)
-      config.add(:aws_ses_client_pool_size, type: :integer)
       config.add(:certificate_expiration_warning_period, type: :integer)
       config.add(:dashboard_api_token, type: :string)
       config.add(:db_pool, type: :integer)
