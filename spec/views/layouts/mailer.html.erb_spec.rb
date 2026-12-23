@@ -8,6 +8,7 @@ RSpec.describe 'layouts/mailer.html.erb' do
 
   before do
     allow(IdentityConfig.store).to receive(:prod_like_env).and_return(prod_like_env)
+    view.extend(MailerHelper)
     without_partial_double_verification do
       allow(view).to receive(:message).and_return(message)
       allow(view).to receive(:attachments).and_return({ 'logo.png' => logo })

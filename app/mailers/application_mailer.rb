@@ -1,8 +1,11 @@
 # Shared sender and layout for portal mail.
 class ApplicationMailer < ActionMailer::Base
+  include MailerHelper
+
   default from: -> { from_address }
 
   layout 'mailer'
+  helper MailerHelper
 
   before_action :attach_images
 

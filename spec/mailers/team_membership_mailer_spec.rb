@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe TeamMembershipMailer do
-  let(:team) { create(:team, name: 'demoTeam') }
+  let(:team) { create(:team, name: 'Example Team') }
   let(:actor) { create(:user, email: 'admin@example.gov') }
   let(:member) { create(:user, email: 'new.member@example.gov') }
   let(:membership) do
@@ -18,11 +18,21 @@ RSpec.describe TeamMembershipMailer do
       expect(mail.to).to eq(['new.member@example.gov'])
       expect(mail.subject).to include('Sandbox Partner Portal')
       expect(mail.subject).to include('You have been added to a team')
-      expect(mail.text_part.body.to_s).to include('demoTeam')
+      expect(mail.text_part.body.to_s).to include('Example Team')
       expect(mail.text_part.body.to_s).to include('Sandbox Team Dev')
       expect(mail.text_part.body.to_s).to include('admin@example.gov')
       expect(mail.text_part.body.to_s).to include('3:00 PM (Eastern)')
       expect(mail.html_part.body.to_s).to include('contact your team admin')
+    end
+
+    it 'stamps the summary with the membership time' do
+      membership.update!(created_at: sent_at)
+      travel_to(sent_at + 3.hours)
+
+      body = described_class.member_added(membership, actor:).text_part.body.to_s
+
+      expect(body).to include('3:00 PM (Eastern)')
+      expect(body).to_not include('6:00 PM')
     end
   end
 
