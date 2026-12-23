@@ -39,13 +39,11 @@ class TeamMembershipAddedMail
   end
 
   def partner_admins
-    memberships_on_team = team.team_memberships.includes(:user)
-    users = memberships_on_team.where(role_name: 'partner_admin').filter_map(&:user)
-    users.uniq - added_users
-  end
-
-  def added_users
-    memberships.map(&:user)
+    team.team_memberships
+      .where(role_name: 'partner_admin')
+      .where.not(user_id: memberships.map(&:user_id))
+      .includes(:user)
+      .filter_map(&:user)
   end
 
   def team
