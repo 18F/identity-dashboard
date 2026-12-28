@@ -96,7 +96,7 @@ group :test do
   gem 'rails-controller-testing', '>= 1.0.5'
   gem 'selenium-webdriver'
   gem 'shoulda-matchers'
-  gem 'simplecov', '~> 0.22.0'
+  gem 'simplecov', '>= 1.3.3'
   gem 'simplecov-cobertura'
   gem 'sinatra', '~> 4.2.2'
   gem 'timecop'
