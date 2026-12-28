@@ -25,6 +25,14 @@ RSpec.describe TeamMembershipMailer do
       expect(mail.html_part.body.to_s).to include('contact your team admin')
     end
 
+    it 'keeps the summary lead gray and the detail rows white' do
+      html = mail.html_part.body.to_s
+
+      expect(html).to include('summary-lead')
+      expect(html).to include('bgcolor="#f0f0f0"')
+      expect(html).to include('bgcolor="#ffffff"')
+    end
+
     it 'stamps the summary with the membership time' do
       membership.update!(created_at: sent_at)
       travel_to(sent_at + 3.hours)

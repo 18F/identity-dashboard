@@ -66,6 +66,18 @@ RSpec.describe 'layouts/mailer.html.erb' do
 
   it 'includes the message subject as a heading' do
     expect(rendered).to have_css('h1', text: subject_line)
+    expect(rendered).to have_css('h1[style*="font-size: 28px"]')
+  end
+
+  it 'does not include the Gmail non-breaking-space spacer' do
+    expect(rendered).to_not include('font:15px courier')
+    expect(rendered).to_not include('&#xA0;')
+  end
+
+  it 'embeds the email CSS instead of linking a stylesheet' do
+    expect(rendered).to include('<style type="text/css">')
+    expect(rendered).to include('.portal-name')
+    expect(rendered).to_not include('stylesheet')
   end
 
   context 'when prod_like_env is false' do

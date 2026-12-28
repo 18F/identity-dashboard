@@ -38,6 +38,15 @@ RSpec.describe TestMailer do
     expect(html).to_not include('.svg')
   end
 
+  it 'embeds the email CSS in the HTML part' do
+    html = mail.html_part.body.to_s
+
+    expect(html).to include('<style type="text/css">')
+    expect(html).to include('background-color: #ebf3fa')
+    expect(html).to_not include('stylesheet')
+    expect(html).to_not include('font:15px courier')
+  end
+
   it 'wraps the text body in the shared mailer chrome' do
     text = mail.text_part.body.to_s
 
