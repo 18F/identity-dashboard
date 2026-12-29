@@ -43,6 +43,8 @@ RSpec.describe TestMailer do
 
     expect(html).to include('<style type="text/css">')
     expect(html).to include('background-color: #ebf3fa')
+    expect(html).to include('.portal-name')
+    expect(html).to include('.summary-lead')
     expect(html).to_not include('stylesheet')
     expect(html).to_not include('font:15px courier')
   end

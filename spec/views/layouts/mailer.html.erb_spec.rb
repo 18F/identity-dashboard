@@ -74,9 +74,12 @@ RSpec.describe 'layouts/mailer.html.erb' do
     expect(rendered).to_not include('&#xA0;')
   end
 
-  it 'embeds the email CSS instead of linking a stylesheet' do
+  it 'embeds the email CSS in the layout instead of linking a stylesheet' do
     expect(rendered).to include('<style type="text/css">')
+    expect(rendered).to include('background-color: #ebf3fa')
     expect(rendered).to include('.portal-name')
+    expect(rendered).to include('.summary-lead')
+    expect(rendered).to include('max-width: 580px')
     expect(rendered).to_not include('stylesheet')
   end
 

@@ -5,7 +5,79 @@
     <meta content="width=device-width, initial-scale=1" name="viewport">
     <title><%= @header || message.subject %></title>
     <style type="text/css">
-      <%= email_css.html_safe %>
+      body,
+      .body {
+        background-color: #ebf3fa;
+        color: #767676;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+      }
+
+      .container {
+        background-color: #ffffff;
+        border-radius: 5px;
+        margin: 0 auto;
+        max-width: 580px;
+        width: 100%;
+      }
+
+      .columns {
+        padding-left: 32px;
+        padding-right: 32px;
+      }
+
+      h1 {
+        color: #1b1b1b;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.4;
+        margin: 0 0 16px;
+      }
+
+      p {
+        margin: 0 0 10px;
+      }
+
+      a {
+        color: #0071bb;
+        text-decoration: underline;
+      }
+
+      .portal-name {
+        color: #1b1b1b;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        margin: 8px 0 0;
+      }
+
+      .hr {
+        border-bottom: 2px solid #ebf3fa;
+        margin: 10px auto;
+      }
+
+      .summary {
+        margin: 0 0 8px;
+        width: 100%;
+      }
+
+      .summary-lead,
+      .summary-cell {
+        padding: 12px 16px;
+      }
+
+      .summary-lead {
+        background-color: #f0f0f0;
+      }
+
+      .summary-cell {
+        background-color: #ffffff;
+        border: 1px solid #dfe1e2;
+      }
     </style>
   </head>
   <body style="margin: 0; padding: 0; background-color: #ebf3fa; color: #767676;">
