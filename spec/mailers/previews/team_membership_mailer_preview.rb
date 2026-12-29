@@ -1,4 +1,4 @@
-# Preview the add-user notices at /rails/mailers/team_membership_mailer
+# Preview the team-membership notices at /rails/mailers/team_membership_mailer
 class TeamMembershipMailerPreview < ActionMailer::Preview
   def member_added
     TeamMembershipMailer.member_added(sample, actor:)
@@ -13,11 +13,11 @@ class TeamMembershipMailerPreview < ActionMailer::Preview
   end
 
   def member_removed
-    TeamMembershipMailer.member_removed(membership, actor:)
+    TeamMembershipMailer.member_removed(sample, actor:)
   end
 
   def admin_member_removed
-    TeamMembershipMailer.admin_member_removed(actor, membership, actor:)
+    TeamMembershipMailer.admin_member_removed(actor, sample, actor:)
   end
 
   private
