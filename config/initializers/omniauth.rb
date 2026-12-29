@@ -11,5 +11,6 @@ Rails.application.config.middleware.use OmniAuth::Builder do
            redirect_uri: URI.join(
              Rails.configuration.oidc['dashboard_url'],
              '/auth/logindotgov/callback',
-           )
+           ),
+           scope: 'openid email all_emails'
 end

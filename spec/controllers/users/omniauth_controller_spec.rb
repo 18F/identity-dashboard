@@ -8,6 +8,7 @@ describe Users::OmniauthController do
       {
         'info' => {
           'email' => email,
+          'all_emails' => [email, 'another@example.com'],
           'uuid' => uuid,
         },
         'credentials' => {
@@ -154,6 +155,7 @@ describe Users::OmniauthController do
       {
         'info' => {
           'email' => email,
+          'all_emails' => [email, 'another@example.com'],
           'uuid' => uuid,
         },
         'credentials' => {

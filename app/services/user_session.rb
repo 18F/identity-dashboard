@@ -3,7 +3,8 @@ class UserSession # :nodoc:
 
   def initialize(info)
     @email = info['email']
-    @user = User.find_by(email:) || unregistered_government_user
+    @all_emails = info['all_emails']
+    @user = User.find_by(email: @all_emails) || unregistered_government_user
     @user&.update!(uuid: info['uuid'])
   end
 
