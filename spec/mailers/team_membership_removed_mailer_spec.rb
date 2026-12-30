@@ -10,8 +10,8 @@ RSpec.describe TeamMembershipMailer, 'when a user is removed' do
   let(:removed_at) { Time.zone.parse('2026-10-29 19:00:00 UTC') }
 
   before do
-    membership.update!(created_at: removed_at)
-    travel_to(removed_at + 3.hours)
+    membership.update!(created_at: removed_at - 5.hours)
+    travel_to(removed_at)
   end
 
   describe '#member_removed' do
@@ -38,7 +38,7 @@ RSpec.describe TeamMembershipMailer, 'when a user is removed' do
       expect(body).to include('no longer have access')
       expect(body).to include('former.member@example.gov removed by admin@example.gov')
       expect(body).to include('3:00 PM (Eastern)')
-      expect(body).to_not include('6:00 PM')
+      expect(body).to_not include('10:00 AM')
       expect(body).to include('Removed from Example Team')
       expect(body).to include('Sandbox Team Dev access revoked')
       expect(body).to include('in the Login.gov Sandbox Partner Portal.')

@@ -16,12 +16,12 @@ class TeamMembershipMailer < ApplicationMailer
   end
 
   def member_removed(membership, actor:)
-    assign_added(membership, actor)
+    assign_removed(membership, actor)
     mail(to: membership.user.email, subject: added_subject('member_removed'))
   end
 
   def admin_member_removed(admin, membership, actor:)
-    assign_added(membership, actor)
+    assign_removed(membership, actor)
     mail(to: admin.email, subject: added_subject('admin_member_removed'))
   end
 
@@ -31,8 +31,13 @@ class TeamMembershipMailer < ApplicationMailer
     @user = membership.user
     @team = membership.team
     @actor = actor
-    @role_name = membership.role.friendly_name
+    @role_name = membership.role&.friendly_name
     @added_at = eastern_clock(membership)
+  end
+
+  def assign_removed(membership, actor)
+    assign_added(membership, actor)
+    @added_at = eastern_clock_at(Time.zone.now)
   end
 
   def assign_added_group(memberships, actor)
@@ -49,6 +54,10 @@ class TeamMembershipMailer < ApplicationMailer
 
   def eastern_clock(memberships)
     time = Array(memberships).filter_map(&:created_at).max || Time.zone.now
+    eastern_clock_at(time)
+  end
+
+  def eastern_clock_at(time)
     clock = time.in_time_zone('Eastern Time (US & Canada)')
     "#{clock.strftime('%-l:%M %p').strip} (Eastern)"
   end

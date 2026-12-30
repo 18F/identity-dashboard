@@ -94,9 +94,11 @@ class Teams::UsersController < AuthenticatedController
   def destroy
     # If unauthorized, the option to delete should not show up in the UI
     # so it is acceptable to return a 401 instead of a redirect here
-    authorize policy_scope(TeamMembership).find_by(user:, team:)
+    membership = membership_for_removal
+    authorize membership
     log_change
-    team.users.delete(user)
+    removed = team.users.delete(user)
+    TeamMembershipRemovedMail.deliver(membership, actor: current_user) if removed.present?
     flash[:success] = I18n.t('teams.users.remove.success', email: user.email)
     redirect_to team_users_path
   end
@@ -230,6 +232,10 @@ class Teams::UsersController < AuthenticatedController
 
   def team_membership
     @team_membership ||= policy_scope(TeamMembership).find_by(user:, team:)
+  end
+
+  def membership_for_removal
+    policy_scope(TeamMembership).includes(:user, :team, :role).find_by(user:, team:)
   end
 
   def log_change
