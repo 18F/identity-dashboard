@@ -25,6 +25,15 @@ RSpec.describe 'layouts/mailer.html.erb' do
     expect(rendered).to have_css("img[alt='#{t('mailer.logo')}']")
   end
 
+  it 'keeps the Partner Portal lockup close under the logo' do
+    expect(rendered).to have_css('img[style*="display: block"]')
+    expect(rendered).to have_css('.portal-name[style*="padding: 2px 8px 0 0"]')
+    expect(rendered).to have_css('td[style*="padding-top: 2px"]')
+    expect(rendered).to include('padding: 2px 8px 0 0')
+    expect(rendered).to_not include('padding: 8px 8px 0 0')
+    expect(rendered).to_not include('padding-top: 8px')
+  end
+
   it 'does not use an SVG image' do
     expect(rendered).to_not have_css('img[src$=".svg"]')
   end
