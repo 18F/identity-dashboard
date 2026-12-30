@@ -78,24 +78,35 @@ RSpec.describe 'layouts/mailer.html.erb' do
     expect(rendered).to include('<style type="text/css">')
     expect(rendered).to include('background-color: #ebf3fa')
     expect(rendered).to include('.portal-name')
+    expect(rendered).to include('.environment-badge')
     expect(rendered).to include('.summary-lead')
     expect(rendered).to include('max-width: 580px')
     expect(rendered).to_not include('stylesheet')
   end
 
   context 'when prod_like_env is false' do
-    it 'labels the mail as Sandbox Partner Portal' do
-      expect(rendered).to have_content(t('mailer.portal_name_sandbox'))
-      expect(rendered).to_not have_content(t('mailer.portal_name_production'))
+    it 'shows Partner Portal with a Sandbox badge' do
+      expect(rendered).to have_css('.portal-name', text: t('mailer.partner_portal'))
+      expect(rendered).to have_css('.environment-badge', text: t('mailer.environment_sandbox'))
+      expect(rendered).to have_css('.environment-badge[bgcolor="#E21D3E"]')
+      expect(rendered).to_not have_css(
+        '.environment-badge',
+        text: t('mailer.environment_production'),
+      )
     end
   end
 
   context 'when prod_like_env is true' do
     let(:prod_like_env) { true }
 
-    it 'labels the mail as Production Partner Portal' do
-      expect(rendered).to have_content(t('mailer.portal_name_production'))
-      expect(rendered).to_not have_content(t('mailer.portal_name_sandbox'))
+    it 'shows Partner Portal with a Production badge' do
+      expect(rendered).to have_css('.portal-name', text: t('mailer.partner_portal'))
+      expect(rendered).to have_css('.environment-badge', text: t('mailer.environment_production'))
+      expect(rendered).to have_css('.environment-badge[bgcolor="#112E51"]')
+      expect(rendered).to_not have_css(
+        '.environment-badge',
+        text: t('mailer.environment_sandbox'),
+      )
     end
   end
 end

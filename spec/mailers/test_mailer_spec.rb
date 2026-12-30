@@ -27,6 +27,14 @@ RSpec.describe TestMailer do
     expect(mail.html_part.body.to_s).to include(logo.url)
   end
 
+  it 'shows Partner Portal with a Sandbox badge in the HTML header' do
+    html = mail.html_part.body.to_s
+
+    expect(html).to include(t('mailer.partner_portal'))
+    expect(html).to include(t('mailer.environment_sandbox'))
+    expect(html).to include('bgcolor="#E21D3E"')
+  end
+
   it 'wraps the HTML body in the shared mailer chrome' do
     html = mail.html_part.body.to_s
 
@@ -44,6 +52,7 @@ RSpec.describe TestMailer do
     expect(html).to include('<style type="text/css">')
     expect(html).to include('background-color: #ebf3fa')
     expect(html).to include('.portal-name')
+    expect(html).to include('.environment-badge')
     expect(html).to include('.summary-lead')
     expect(html).to_not include('stylesheet')
     expect(html).to_not include('font:15px courier')

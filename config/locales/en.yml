@@ -180,8 +180,11 @@ en:
     help_html: If you need help, visit %{link_html}
     help_url: https://partners.login.gov/hc/en-us/requests/new
     help_url_text: partners.login.gov/hc/en-us/requests/new
+    environment_production: Production
+    environment_sandbox: Sandbox
     logo: Login.gov logo
     no_reply: Please do not reply to this message.
+    partner_portal: Partner Portal
     portal_name_production: Production Partner Portal
     portal_name_sandbox: Sandbox Partner Portal
     privacy_policy: Privacy policy
