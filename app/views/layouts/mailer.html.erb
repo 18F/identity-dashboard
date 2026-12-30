@@ -1,11 +1,226 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <meta name="viewport" content="width=device-width">
-    <title><%= message.subject %></title>
+    <meta content="text/html; charset=utf-8" http-equiv="Content-Type">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title><%= @header || message.subject %></title>
+    <style type="text/css">
+      body,
+      .body {
+        background-color: #ebf3fa;
+        color: #767676;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+      }
+
+      .container {
+        background-color: #ffffff;
+        border-radius: 5px;
+        margin: 0 auto;
+        max-width: 580px;
+        width: 100%;
+      }
+
+      .columns {
+        padding-left: 32px;
+        padding-right: 32px;
+      }
+
+      h1 {
+        color: #1b1b1b;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.4;
+        margin: 0 0 16px;
+      }
+
+      p {
+        margin: 0 0 10px;
+      }
+
+      a {
+        color: #0071bb;
+        text-decoration: underline;
+      }
+
+      .portal-name {
+        color: #e21d3e;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 2px 8px 0 0;
+      }
+
+      .environment-badge {
+        border-radius: 4px;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.4;
+        padding: 2px 8px;
+      }
+
+      .hr {
+        border-bottom: 2px solid #ebf3fa;
+        margin: 10px auto;
+      }
+
+      .summary {
+        margin: 0 0 8px;
+        width: 100%;
+      }
+
+      .summary-lead,
+      .summary-cell {
+        padding: 12px 16px;
+      }
+
+      .summary-lead {
+        background-color: #f0f0f0;
+      }
+
+      .summary-cell {
+        background-color: #ffffff;
+        border: 1px solid #dfe1e2;
+      }
+    </style>
   </head>
-  <body>
-    <%= yield %>
+  <body style="margin: 0; padding: 0; background-color: #ebf3fa; color: #767676;">
+    <table
+      class="body"
+      bgcolor="#ebf3fa"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      role="presentation"
+    >
+      <tbody>
+        <tr>
+          <td align="center" valign="top" style="padding: 10px 0;">
+            <table
+              class="container"
+              bgcolor="#ffffff"
+              width="580"
+              cellpadding="0"
+              cellspacing="0"
+              role="presentation"
+            >
+              <tbody>
+                <tr>
+                  <td class="columns" align="left" style="padding: 60px 32px 0;">
+                    <%= image_tag(
+                          attachments['logo.png'].url,
+                          size: '142x19',
+                          style: 'display: block; width: 142px; height: 19px;',
+                          alt: t('mailer.logo'),
+                        ) %>
+                    <table
+                      class="portal-lockup"
+                      role="presentation"
+                      cellpadding="0"
+                      cellspacing="0"
+                    >
+                      <tbody>
+                        <tr>
+                          <td
+                            class="portal-name"
+                            style="padding: 2px 8px 0 0; color: #e21d3e;
+                                   font-size: 14px; font-weight: 700;"
+                          >
+                            <%= t('mailer.partner_portal') %>
+                          </td>
+                          <td style="padding-top: 2px;">
+                            <table role="presentation" cellpadding="0" cellspacing="0">
+                              <tbody>
+                                <tr>
+                                  <td
+                                    class="environment-badge"
+                                    bgcolor="<%= portal_environment_color %>"
+                                    style="background-color: <%= portal_environment_color %>;
+                                           border-radius: 4px; color: #ffffff; font-size: 12px;
+                                           font-weight: 700; line-height: 1.4; padding: 2px 8px;"
+                                  >
+                                    <%= portal_environment_name %>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="columns" align="left" style="padding: 30px 32px;">
+                    <% unless @hide_title %>
+                      <h1
+                        style="margin: 0 0 16px; color: #1b1b1b; font-size: 28px; font-weight: 700;"
+                      >
+                        <%= @header || message.subject %>
+                      </h1>
+                    <% end %>
+                    <%= yield %>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="columns" align="left" style="padding: 0 32px;">
+                    <p style="margin: 0 0 10px; color: #767676;">
+                      <%= t('mailer.no_reply') %>
+                      <%= t(
+                            'mailer.help_html',
+                            link_html: link_to(
+                              t('mailer.help_url_text'),
+                              t('mailer.help_url'),
+                              style: 'color: #0071bb; text-decoration: underline;',
+                            ),
+                          ) %>
+                    </p>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="columns" align="left" style="padding: 0 32px 30px;">
+                    <table
+                      class="hr"
+                      width="100%"
+                      cellpadding="0"
+                      cellspacing="0"
+                      role="presentation"
+                      style="border-bottom: 2px solid #ebf3fa; margin: 10px auto;"
+                    >
+                      <tr>
+                        <td style="font-size: 0; line-height: 0;">&nbsp;</td>
+                      </tr>
+                    </table>
+                    <p style="margin: 0 0 10px;">
+                      <%= link_to(
+                            t('mailer.about'),
+                            t('mailer.about_url'),
+                            style: 'color: #0071bb; text-decoration: underline;',
+                          ) %>
+                      &nbsp;|&nbsp;
+                      <%= link_to(
+                            t('mailer.privacy_policy'),
+                            t('mailer.privacy_url'),
+                            style: 'color: #0071bb; text-decoration: underline;',
+                          ) %>
+                    </p>
+                    <p style="margin: 0 0 10px; color: #767676;">
+                      <%= t(
+                            'mailer.sent_at',
+                            formatted_timestamp: Time.zone.now.iso8601(6),
+                          ) %>
+                    </p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </body>
 </html>

@@ -1,1 +1,14 @@
+<%= portal_name %>
+
+<% unless @hide_title %>
+<%= @header || message.subject %>
+<% end %>
+
 <%= yield %>
+
+<%= t('mailer.no_reply') %>
+<%= t('mailer.help_html', link_html: t('mailer.help_url')) %>
+
+<%= t('mailer.about') %> (<%= t('mailer.about_url') %>) | <%= t('mailer.privacy_policy') %> (<%= t('mailer.privacy_url') %>)
+
+<%= t('mailer.sent_at', formatted_timestamp: Time.zone.now.iso8601(6)) %>

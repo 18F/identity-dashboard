@@ -1,10 +1,19 @@
-# Shared sender and layout for dashboard mail
+# Shared sender and layout for portal mail.
 class ApplicationMailer < ActionMailer::Base
+  include MailerHelper
+
   default from: -> { from_address }
 
   layout 'mailer'
+  helper MailerHelper
+
+  before_action :attach_images
 
   private
+
+  def attach_images
+    attachments.inline['logo.png'] = Rails.root.join('app/assets/images/email/logo.png').read
+  end
 
   def from_address
     address = Mail::Address.new
