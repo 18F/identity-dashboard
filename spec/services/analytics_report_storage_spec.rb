@@ -51,6 +51,9 @@ RSpec.describe AnalyticsReportStorage do
       let(:weekly_folder) do
         File.join(storage_root, described_class::REPORT_VERSION, '4388', 'weekly')
       end
+      # Weekly reports are named for the whole Monday-through-Sunday week they cover.
+      # test_date is the Monday that starts this span.
+      let(:test_week_span) { '2025-12-01_2025-12-07' }
 
       before do
         FileUtils.cp(
@@ -61,9 +64,28 @@ RSpec.describe AnalyticsReportStorage do
 
       it 'returns parsed JSON when a weekly report exists' do
         FileUtils.mkdir_p(weekly_folder)
-        File.write(File.join(weekly_folder, "#{test_date}.json"), weekly_report.to_json)
+        File.write(File.join(weekly_folder, "#{test_week_span}.json"), weekly_report.to_json)
 
         expect(described_class.fetch_week(real_issuer, test_date)).to eq(weekly_report)
+      end
+
+      it 'asks for the key the warehouse actually writes, spanning the full week' do
+        storage = described_class.new(real_issuer, test_date)
+        FileUtils.mkdir_p(weekly_folder)
+        allow(storage.backend).to receive(:fetch).and_call_original
+
+        storage.fetch_week
+
+        expect(storage.backend).to have_received(:fetch)
+          .with("#{described_class::REPORT_VERSION}/4388/weekly/#{test_week_span}.json")
+      end
+
+      it 'resolves any day of the week to the report for that week' do
+        FileUtils.mkdir_p(weekly_folder)
+        File.write(File.join(weekly_folder, "#{test_week_span}.json"), weekly_report.to_json)
+
+        # A Thursday inside the week starting on test_date
+        expect(described_class.fetch_week(real_issuer, '2025-12-04')).to eq(weekly_report)
       end
 
       it 'returns an empty result when the weekly folder is missing' do
@@ -73,7 +95,7 @@ RSpec.describe AnalyticsReportStorage do
       it 'returns an empty result when the weekly folder lacks the requested date' do
         weekly_folder = File.join(storage_root, described_class::REPORT_VERSION, '4388', 'weekly')
         FileUtils.mkdir_p(weekly_folder)
-        File.write(File.join(weekly_folder, '2024-01-01.json'), weekly_report.to_json)
+        File.write(File.join(weekly_folder, '2024-01-01_2024-01-07.json'), weekly_report.to_json)
 
         expect(described_class.fetch_week(real_issuer, test_date)).to eq({})
       end
@@ -116,7 +138,7 @@ RSpec.describe AnalyticsReportStorage do
 
       it 'is true even when the folder holds no report for the current month' do
         FileUtils.mkdir_p(weekly_folder)
-        File.write(File.join(weekly_folder, '2024-01-01.json'), '{}')
+        File.write(File.join(weekly_folder, '2024-01-01_2024-01-07.json'), '{}')
 
         expect(described_class.weekly_reports?(real_issuer)).to be(true)
       end

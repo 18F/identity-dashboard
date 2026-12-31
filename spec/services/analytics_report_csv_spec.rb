@@ -59,9 +59,15 @@ describe AnalyticsReportCsv do
   # The weeks overlapping July 2026. The first starts in June, which is the boundary case we
   # care about: it still gets a column and still carries its full seven days of data.
   let(:july_weekly_reports) do
-    %w[2026-06-29 2026-07-06 2026-07-13 2026-07-20 2026-07-27].map do |week_start|
+    %w[
+      2026-06-29_2026-07-05
+      2026-07-06_2026-07-12
+      2026-07-13_2026-07-19
+      2026-07-20_2026-07-26
+      2026-07-27_2026-08-02
+    ].map do |week_span|
       mock_report_identity(
-        "spec/fixtures/reports/v2/4388/weekly/#{week_start}.json",
+        "spec/fixtures/reports/v2/4388/weekly/#{week_span}.json",
         cadence: :weekly,
       )
     end

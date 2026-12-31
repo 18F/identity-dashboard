@@ -75,8 +75,12 @@ class AnalyticsReportStorage
     "#{qualifier}/monthly/#{date}.json"
   end
 
+  # Weekly report objects are named for the whole week they cover, not for a single day:
+  # '4388/weekly/2026-06-22_2026-06-28.json'. Refer to https://docs.google.com/document/d/1uirhBRR7piGyexU6ubKZiKi5u1ISTLQvR5AsTNLWKJ8
   def build_weekly_key(qualifier, date)
-    "#{qualifier}/weekly/#{date}.json"
+    week = Date.parse(date.to_s)
+    span = "#{week.beginning_of_week.strftime('%F')}_#{week.end_of_week.strftime('%F')}"
+    "#{qualifier}/weekly/#{span}.json"
   end
 
   def issuer_id
