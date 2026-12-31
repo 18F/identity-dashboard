@@ -21,7 +21,7 @@ email_from: partners@login.gov
 email_from_display_name: Login.gov Partner Portal
 # Empty delivers to every recipient. A comma-separated list restricts delivery
 # to those domains and full addresses. Example: gsa.gov,qa-tester@example.com
-email_recipient_allowlist: ''
+email_recipient_allowlist: 'gsa.gov'
 newrelic_license_key: changeme
 prod_like_env: false
 rack_timeout_service_timeout_seconds: '15'
