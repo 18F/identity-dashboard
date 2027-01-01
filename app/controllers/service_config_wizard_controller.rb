@@ -137,7 +137,7 @@ class ServiceConfigWizardController < AuthenticatedController
     logo_file = @model.get_step('logo_and_cert').logo_file
     service_provider.logo_file.attach(logo_file.blob) if logo_file.blob
 
-    authorize service_provider
+    authorize service_provider, service_provider.new_record? ? :create? : :update?
     log_change
     validate_and_save_service_provider
     return render_wizard if flash[:error].present?

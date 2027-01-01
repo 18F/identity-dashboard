@@ -813,6 +813,19 @@ RSpec.describe ServiceConfigWizardController do
         service_provider.reload
         expect(controller).to_not have_received(:publish_service_provider)
       end
+
+      it 'does not create a new config' do
+        WizardStep.destroy_all
+        new_service_provider = build(:service_provider, :consistent, team:, prod_config: true)
+        WizardStep.generate_steps(new_service_provider, partner_admin).each(&:save!)
+        default_help_text_data = build(:wizard_step, step_name: 'help_text').wizard_form_data
+
+        expect do
+          put :update, params: { id: 'help_text', wizard_step: default_help_text_data }
+        end.to_not(change { ServiceProvider.count })
+        expect(response).to have_http_status(:unauthorized)
+        expect(logger_double).to have_received(:unauthorized_access_attempt)
+      end
     end
   end
 
