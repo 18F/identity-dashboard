@@ -22,7 +22,11 @@
             <%= "[#{team.service_providers.count}]:" %>
           </strong>
           <% team.service_providers.each do |service_provider| %>
-            <%= link_to service_provider.friendly_name, service_provider, class: "usa-button usa-button--inverse usa-button--tiny margin-top-1" %>
+            <% if policy(service_provider).show? %>
+              <%= link_to service_provider.friendly_name, service_provider, class: "usa-button usa-button--inverse usa-button--tiny margin-top-1" %>
+            <% else %>
+              <span class="display-inline-block margin-top-1 margin-right-1"><%= service_provider.friendly_name %></span>
+            <% end %>
           <% end %>
         </p>
         <p class="margin-y-2">

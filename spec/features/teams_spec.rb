@@ -250,6 +250,28 @@ feature 'TeamMembership CRUD' do
       expect(page).to_not have_button('Create a new team')
     end
 
+    scenario 'as partner_reports_readonly' do
+      user = create(:team_membership, :partner_reports_readonly).user
+      sp = create(:service_provider, team: user.teams.last)
+
+      login_as(user)
+      visit teams_path
+
+      # The config page is not open to this role, so it is listed without a link
+      expect(page).to have_content(sp.friendly_name)
+      expect(page).to_not have_link(sp.friendly_name)
+    end
+
+    scenario 'as partner_readonly' do
+      user = create(:team_membership, :partner_readonly).user
+      sp = create(:service_provider, team: user.teams.last)
+
+      login_as(user)
+      visit teams_path
+
+      expect(page).to have_link(sp.friendly_name, href: service_provider_path(sp))
+    end
+
     context 'in a prod_like_env' do
       before do
         allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
