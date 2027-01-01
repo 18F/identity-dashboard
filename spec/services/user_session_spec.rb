@@ -48,6 +48,23 @@ describe UserSession do
       end
     end
 
+    context 'when more than one email on the LG account is registered in the Portal' do
+      it 'returns the user registered with the email the partner signed in with' do
+        # Sorts and is created first, so the database returns it first for the other emails
+        create(:user, email: 'personal@example.com')
+        gov_user = create(:user, email: 'test@agency.gov')
+        auth_hash = {
+          'email' => 'test@agency.gov',
+          'all_emails' => ['personal@example.com', 'test@agency.gov'],
+          'uuid' => '123-asdf-qwerty',
+        }
+        subject = described_class.new(auth_hash).call
+
+        expect(subject).to eq(gov_user)
+        expect(subject.uuid).to eq('123-asdf-qwerty')
+      end
+    end
+
     context 'when the user does not exist and does not have a allowlisted email' do
       it 'returns nil' do
         auth_hash = {
