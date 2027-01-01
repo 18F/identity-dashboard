@@ -74,8 +74,9 @@ class ServiceProvidersController < AuthenticatedController
 
     cert = params[:service_provider].delete(:cert)
     @service_provider.assign_attributes(permitted_attributes(service_provider))
-    # We can't properly check authorization until after the user has a chance to assign a team
-    authorize @service_provider
+    # We can't properly check authorization until after the user has a chance to assign a team.
+    # Without a team the config can't be saved, so show the form's errors to anyone who may open it.
+    authorize @service_provider, (@service_provider.group_id.present? ? :create? : :new?)
 
     # Probably better to only attach a cert after checking the user has permission
     attach_cert(cert)

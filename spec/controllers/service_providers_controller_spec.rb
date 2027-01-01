@@ -284,6 +284,47 @@ describe ServiceProvidersController do
       end
     end
 
+    context 'when no team is chosen' do
+      before do
+        allow(logger_double).to receive(:sp_errors)
+      end
+
+      let(:params) do
+        { service_provider: { **oidc_params, issuer: 'no.team.issuer', friendly_name: 'No team' } }
+      end
+
+      it 'shows the form with the errors' do
+        expect { post :create, params: }.to_not(change { ServiceProvider.count })
+
+        expect(response).to have_http_status(:ok)
+        expect(response).to render_template(:new)
+        expect(assigns(:service_provider).errors[:team]).to be_present
+        expect(assigns(:service_provider).friendly_name).to eq('No team')
+      end
+
+      it 'still sends away a user who may not create configs' do
+        sign_in(create(:user, :partner_readonly))
+
+        expect { post :create, params: }.to_not(change { ServiceProvider.count })
+
+        expect(response).to redirect_to(service_providers_path)
+      end
+    end
+
+    context 'when a team the user is not on is chosen' do
+      it 'is not allowed' do
+        post :create, params: { service_provider: {
+          **oidc_params,
+          issuer: 'other.team.issuer',
+          group_id: create(:team).id,
+          friendly_name: 'Other team',
+        } }
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(ServiceProvider.find_by(issuer: 'other.team.issuer')).to be_nil
+      end
+    end
+
     describe 'logging' do
       it 'logs the creation before save' do
         post :create, params: { service_provider: {
