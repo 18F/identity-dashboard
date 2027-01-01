@@ -308,6 +308,29 @@ describe AnalyticsController do
         apps = assigns(:available_service_providers)
         expect(apps).to eq([sp0])
       end
+
+      context 'format: csv with a link that is not valid' do
+        it 'sends an invalid date back to the report page' do
+          get :index, as: 'csv', params: { uuid: sp0.uuid, date: '2026-02-30' }
+
+          expect(response).to redirect_to(
+            analytics_path(team: team0, uuid: sp0.uuid, date: '2026-02-30'),
+          )
+          expect(response.location).to end_with("/#{sp0.uuid}/2026-02-30")
+        end
+
+        it 'sends an unknown config back to the report page' do
+          get :index, as: 'csv', params: { uuid: 'not-a-config', date: '2026-04-01' }
+
+          expect(response).to redirect_to(analytics_path)
+        end
+
+        it 'sends a request without a config back to the report page' do
+          get :index, as: 'csv'
+
+          expect(response).to redirect_to(analytics_path)
+        end
+      end
     end
   end
 

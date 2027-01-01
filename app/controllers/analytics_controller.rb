@@ -14,6 +14,9 @@ class AnalyticsController < ApplicationController # :nodoc:
         flash[:error] = I18n.t('reports.errors.no_team') if @application_count.zero?
       end
       format.csv do
+        # The report page explains what is wrong with the link
+        return redirect_to report_page_for_link unless analytic.config && @error.blank?
+
         report = AnalyticsReportCsv.new(*three_months_of_reports, weekly: weekly_reports)
 
         track_report_exported
@@ -34,6 +37,12 @@ class AnalyticsController < ApplicationController # :nodoc:
   end
 
   private
+
+  def report_page_for_link
+    return analytics_path unless analytic.config
+
+    analytics_path(team: analytic.config.team, uuid: analytic.uuid, date: analytic_params[:date])
+  end
 
   def track_report_viewed
     log.report_viewed(
