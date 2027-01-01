@@ -467,6 +467,21 @@ feature 'Service Config Wizard' do
       # rubocop:enable  Layout/LineLength
     end
 
+    it 'shows the friendly name in the Help text options as text' do
+      config_basis = create(
+        :service_provider,
+        team:,
+        friendly_name: '<em>Benefits</em> & Claims',
+        help_text: { 'sign_in' => {}, 'sign_up' => {}, 'forgot_password' => {} },
+      )
+      WizardStep.populate_data(config_basis, user)
+      visit service_config_wizard_path('help_text')
+
+      expect(page).to have_content('First time here from <em>Benefits</em> & Claims?')
+      expect(page).to_not have_css('.usa-radio__label em')
+      expect(page).to have_link('visit the Login.gov help center')
+    end
+
     it 'does not allow promote to prod with existing localhost URLs' do
       config_basis = build(:service_provider,
                                :ready_to_activate,

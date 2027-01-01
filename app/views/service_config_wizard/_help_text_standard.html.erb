@@ -10,8 +10,8 @@
             description_key: context,
             input_type: 'radio',
             inputs: t("service_provider_form.help_text.#{context}", deep_interpolation: true,
-              sp_name: draft_service_provider['friendly_name'] || '{Application Friendly Name}',
-              agency: draft_service_provider.agency&.name || '{Agency}'
+              sp_name: ERB::Util.html_escape(draft_service_provider['friendly_name'] || '{Application Friendly Name}'),
+              agency: ERB::Util.html_escape(draft_service_provider.agency&.name || '{Agency}')
               ).to_a.map { |a| [a[1].html_safe, a[0]] },
             default: help_text_presenter.identifiers_for_forms.dig(context, HelpText::DEFAULT_LOCALE) || 'blank'
           )) %>
