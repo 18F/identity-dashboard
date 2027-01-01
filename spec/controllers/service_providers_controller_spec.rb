@@ -740,6 +740,38 @@ describe ServiceProvidersController do
       end
     end
 
+    context 'when changing the team' do
+      let(:other_team) { create(:team) }
+
+      before do
+        create(:team_membership, :partner_developer, user:, team: sp.team)
+        allow(ServiceProviderUpdater).to receive(:post_update).and_return(200)
+        sign_in user
+      end
+
+      it 'does not move the config to a team the user is not on' do
+        put :update, params: {
+          id: sp.id,
+          service_provider: { group_id: other_team.id, help_text: init_help_params },
+        }
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(sp.reload.team).to eq(team)
+        expect(ServiceProviderUpdater).to_not have_received(:post_update)
+      end
+
+      it 'moves the config to another team the user can edit' do
+        create(:team_membership, :partner_developer, user:, team: other_team)
+
+        put :update, params: {
+          id: sp.id,
+          service_provider: { group_id: other_team.id, help_text: init_help_params },
+        }
+
+        expect(sp.reload.team).to eq(other_team)
+      end
+    end
+
     describe 'Production gate is enabled' do
       let(:prod_app) { create(:service_provider, :with_ial_1, :with_prod_config, team:) }
 

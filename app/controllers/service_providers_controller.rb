@@ -103,6 +103,8 @@ class ServiceProvidersController < AuthenticatedController
     end
 
     service_provider.assign_attributes(permitted_attributes(service_provider))
+    # Check again in case the team changed
+    authorize service_provider
     attach_logo_file if logo_file_param
     service_provider.help_text = @help_text_presenter.database_format
     service_provider.agency_id &&= service_provider.agency.id
