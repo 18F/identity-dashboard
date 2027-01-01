@@ -237,8 +237,35 @@ describe Teams::UsersController do
             end
           end
 
+          it 'does not add a member with a role it cannot give' do
+            post :create, params: {
+              team_id: team.id,
+              users: [{ email: 'staff@gsa.gov', role_name: 'logingov_admin' }],
+            }
+
+            expect(response).to be_unauthorized
+            expect(team.reload.users.map(&:email)).to_not include('staff@gsa.gov')
+          end
+
+          context 'in prod_like_env' do
+            before { allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true) }
+
+            it 'does not add a partner admin even when confirmed' do
+              post :create, params: {
+                team_id: team.id,
+                confirm_partner_admin: true,
+                users: [{ email: 'admin@gsa.gov', role_name: 'partner_admin' }],
+              }
+
+              expect(response).to be_unauthorized
+              expect(team.reload.users.map(&:email)).to_not include('admin@gsa.gov')
+            end
+          end
+
           context 'when one entry needs partner admin confirmation' do
             before do
+              # Only Login.gov admins are offered the partner admin role in prod_like_env
+              TeamMembership.find_or_build_logingov_admin(user).save!
               allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
               create(:service_provider, team:)
               salesforce_double = instance_double(SalesforceService)
@@ -280,6 +307,8 @@ describe Teams::UsersController do
 
           context 'when a verified partner admin is added to a team without service providers' do
             before do
+              # Only Login.gov admins are offered the partner admin role in prod_like_env
+              TeamMembership.find_or_build_logingov_admin(user).save!
               allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
               salesforce_double = instance_double(SalesforceService)
               allow(SalesforceService).to receive(:new).and_return(salesforce_double)
@@ -549,6 +578,21 @@ describe Teams::UsersController do
             role_names = controller.roles_for_options.map(&:last)
             expect(role_names).to include('partner_admin')
           end
+        end
+      end
+
+      describe '#create' do
+        before { allow(logger_double).to receive(:team_membership_created) }
+
+        it 'adds themself to a partner team with a chosen role' do
+          other_team = create(:team)
+          post :create, params: {
+            team_id: other_team.id,
+            users: [{ email: user.email, role_name: 'partner_admin' }],
+          }
+
+          expect(response).to redirect_to(team_users_path(other_team))
+          expect(other_team.reload.users).to include(user)
         end
       end
 

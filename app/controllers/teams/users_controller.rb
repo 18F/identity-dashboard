@@ -185,7 +185,10 @@ class Teams::UsersController < AuthenticatedController
       membership.set_default_role
     end
 
-    authorize membership
+    # A chosen role must be one this user could also give on the edit page.
+    # Login.gov admins can give any role, including on their own membership.
+    role_check = user_entry[:role_name].present? && !current_user.logingov_admin?
+    authorize membership, role_check ? :update? : :create?
     @team_membership = membership
     log_change
     membership
