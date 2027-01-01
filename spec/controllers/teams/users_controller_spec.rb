@@ -181,6 +181,34 @@ describe Teams::UsersController do
             expect(response).to render_template(:new)
           end
 
+          it 'says which people were added when another row has an error' do
+            existing_user = create(:team_membership, team:).user
+
+            post :create, params: {
+              team_id: team.id,
+              users: [
+                { email: 'added@gsa.gov', role_name: 'partner_developer' },
+                { email: existing_user.email, role_name: 'partner_developer' },
+              ],
+            }
+
+            expect(response).to render_template(:new)
+            expect(team.reload.users.map(&:email)).to include('added@gsa.gov')
+            expect(flash.now[:success]).to eq(
+              I18n.t('teams.users.create.success', email: 'added@gsa.gov'),
+            )
+          end
+
+          it 'does not show a success message when nobody was added' do
+            post :create, params: {
+              team_id: team.id,
+              users: [{ email: 'invalid', role_name: 'partner_developer' }],
+            }
+
+            expect(response).to render_template(:new)
+            expect(flash.now[:success]).to be_nil
+          end
+
           it 're-renders new with errors when an email is blank' do
             post :create, params: {
               team_id: team.id,

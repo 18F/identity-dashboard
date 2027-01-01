@@ -49,7 +49,7 @@ class Teams::UsersController < AuthenticatedController
     created_memberships = needs_confirmation.empty? ? save_team_memberships(users_params) : []
 
     if @errors.any? || needs_confirmation.any?
-      render_new_with_confirmation(needs_confirmation) and return
+      render_new_with_confirmation(needs_confirmation, created_memberships) and return
     end
 
     redirect_after_create(created_memberships)
@@ -133,7 +133,9 @@ class Teams::UsersController < AuthenticatedController
     created_memberships
   end
 
-  def render_new_with_confirmation(needs_confirmation)
+  def render_new_with_confirmation(needs_confirmation, created_memberships)
+    # Rows without an error are already saved, so say so next to the errors
+    flash.now[:success] = created_message(created_memberships) if created_memberships.any?
     if params[:wizard].present?
       @show_wizard = true
       @steps = TeamsController::WIZARD_STEPS
@@ -142,9 +144,13 @@ class Teams::UsersController < AuthenticatedController
     render :new
   end
 
-  def redirect_after_create(created_memberships)
+  def created_message(created_memberships)
     emails = created_memberships.map { |m| m.user.email }.join(', ')
-    flash[:success] = I18n.t('teams.users.create.success', email: emails)
+    I18n.t('teams.users.create.success', email: emails)
+  end
+
+  def redirect_after_create(created_memberships)
+    flash[:success] = created_message(created_memberships)
     if params[:wizard].present?
       redirect_to team_path(team, wizard: true)
     else
