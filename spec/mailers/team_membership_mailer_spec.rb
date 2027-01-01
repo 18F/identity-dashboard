@@ -54,6 +54,13 @@ RSpec.describe TeamMembershipMailer do
       expect(mail.text_part.body.to_s).to include('new.member@example.gov')
       expect(mail.text_part.body.to_s).to include('Assigned Sandbox Team Dev access')
     end
+
+    it 'writes the apostrophe in the plain text version as text' do
+      body = mail.text_part.body.to_s
+
+      expect(body).to include("If this was a mistake, manage your team's users in the")
+      expect(body).to_not include('&#39;')
+    end
   end
 
   describe '#admin_members_added' do
@@ -72,6 +79,13 @@ RSpec.describe TeamMembershipMailer do
       expect(body).to include('new.member@example.gov')
       expect(body).to include('Added as Team Readonly')
       expect(body).to include('second.member@example.gov')
+    end
+
+    it 'writes the apostrophe in the plain text version as text' do
+      body = mail.text_part.body.to_s
+
+      expect(body).to include("If this was a mistake, manage your team's users in the")
+      expect(body).to_not include('&#39;')
     end
   end
 

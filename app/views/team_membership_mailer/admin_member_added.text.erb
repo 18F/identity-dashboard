@@ -1,6 +1,6 @@
 <%= t('.intro') %>
 
-<%= t('.mistake_html', manage_link: t('.manage_users'), portal_label:) %>
+<%= I18n.t('team_membership_mailer.admin_member_added.mistake_html', manage_link: t('.manage_users'), portal_label:) %>
 <%= team_users_url(@team) %>
 
 <%= render 'summary',
