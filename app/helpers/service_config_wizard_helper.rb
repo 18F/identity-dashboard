@@ -12,10 +12,7 @@ module ServiceConfigWizardHelper
   def accessible_label(form, label, db_form_field)
     message = form.object ? form.object.errors.messages_for(db_form_field)[0] : nil
     if message.present?
-      "#{label}<p class='usa-sr-only'>, Error:
-        #{
-          form.object.errors.messages_for(db_form_field)[0] || ''
-        }</p>".html_safe
+      safe_join([label, content_tag(:p, ", Error: #{message}", class: 'usa-sr-only')])
     else
       label
     end
