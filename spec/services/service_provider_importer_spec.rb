@@ -43,6 +43,13 @@ describe ServiceProviderImporter do
         expect(Team.where(uuid: expected_team_uuids).count).to eq expected_team_uuids.uniq.count
       end
 
+      it 'lists the teams it created, including those saved with their configs' do
+        importer.run
+
+        expect(importer.teams.map(&:uuid)).to match_array(expected_team_uuids.uniq)
+        expect(importer.teams).to all(be_persisted)
+      end
+
       it 'updates the service provider data' do
         expect { importer.run }.to change { ServiceProvider.count }.by expected_issuers.count
         # Order doesn't matter much, so sort both arrays before comparing
@@ -87,6 +94,8 @@ describe ServiceProviderImporter do
       expect { importer.run }
         .to change { ServiceProvider.count }.by(5)
         .and change { Team.count }.by(3)
+      expect(importer.teams.map(&:uuid)).to_not include('69c251d7-0185-4550-b2bc-de2834e08e2f')
+      expect(importer.teams.count).to eq(3)
 
       expect { importer.run }
         .to change { ServiceProvider.count }.by(0)

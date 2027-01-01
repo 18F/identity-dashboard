@@ -18,7 +18,7 @@ class ServiceProviderImporter
 
     return errors if service_provider_errors_any? || team_errors_any?
 
-    save_configs && save_teams unless dry_run
+    save_configs_and_teams unless dry_run
     errors
   end
 
@@ -136,10 +136,13 @@ class ServiceProviderImporter
     end
   end
 
-  def save_teams
-    teams_to_save = teams.filter { |team| !Team.exists?(uuid: team['uuid']) }
-    @teams = teams_to_save
-    teams_to_save.each &:save!
+  # Saving a config also saves a new team it belongs to, so the new teams are noted first.
+  # Afterwards #teams lists the teams this import created.
+  def save_configs_and_teams
+    new_teams = teams.reject(&:persisted?).uniq(&:uuid)
+    save_configs
+    new_teams.each { |team| team.save! unless team.persisted? }
+    @teams = new_teams
   end
 
   def attach_logo(sp, logo_data)
