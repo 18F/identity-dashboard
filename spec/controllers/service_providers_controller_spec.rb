@@ -802,6 +802,22 @@ describe ServiceProvidersController do
         end
       end
     end
+
+    context 'when the config has moved to production' do
+      let(:moved_app) { create(:service_provider, :with_moved_to_prod, team:) }
+
+      it 'does not save changes' do
+        allow(ServiceProviderUpdater).to receive(:post_update)
+        put :update, params: {
+          id: moved_app.id,
+          service_provider: { friendly_name: 'changed', help_text: init_help_params },
+        }
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(moved_app.reload.friendly_name).to_not eq('changed')
+        expect(ServiceProviderUpdater).to_not have_received(:post_update)
+      end
+    end
   end
 
   describe '#destroy' do

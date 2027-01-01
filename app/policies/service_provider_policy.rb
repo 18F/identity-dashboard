@@ -76,6 +76,8 @@ class ServiceProviderPolicy < BasePolicy # :nodoc: all
   end
 
   def update?
+    return false if record.moved_to_prod?
+
     user_has_login_admin_role? || (team_membership && !partner_readonly?)
   end
 

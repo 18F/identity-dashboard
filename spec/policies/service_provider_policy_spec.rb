@@ -283,6 +283,18 @@ describe ServiceProviderPolicy do
       config.user = user_not_on_team
       expect(described_class).to_not permit(user_not_on_team, config)
     end
+
+    describe 'status moved_to_prod' do
+      before { config.status = 'moved_to_prod' }
+
+      it 'does not allow Login.gov admins to update' do
+        expect(described_class).to_not permit(logingov_admin, config)
+      end
+
+      it 'does not allow partner admins to update' do
+        expect(described_class).to_not permit(partner_admin, config)
+      end
+    end
   end
 
   permissions :all? do
