@@ -151,7 +151,7 @@ en:
         body: View the integrity of your SAML signatures and debug issues in a controlled environment.
       test:
         title: Test integrations in the sandbox
-        body: Safely test, validate, and trouble shoot issues without impacting the production data.
+        body: Safely test, validate, and troubleshoot issues without impacting the production data.
       view:
         title: View your configurations
         body: Get a comprehensive overview of all your configurations.
