@@ -296,6 +296,30 @@ describe Teams::UsersController do
               expect(team.reload.users.map(&:email)).to include('admin@gsa.gov')
             end
           end
+
+          context 'when the Salesforce check fails' do
+            let(:salesforce_error) { RuntimeError.new('Salesforce rejected the credentials') }
+
+            before do
+              allow(IdentityConfig.store).to receive(:prod_like_env).and_return(true)
+              salesforce_double = instance_double(SalesforceService)
+              allow(SalesforceService).to receive(:new).and_return(salesforce_double)
+              allow(salesforce_double).to receive(:partner_admin_for_team?)
+                .and_raise(salesforce_error)
+              allow(NewRelic::Agent).to receive(:notice_error)
+            end
+
+            it 'reports the error and asks for confirmation' do
+              post :create, params: {
+                team_id: team.id,
+                users: [{ email: 'admin@gsa.gov', role_name: 'partner_admin' }],
+              }
+
+              expect(NewRelic::Agent).to have_received(:notice_error).with(salesforce_error)
+              expect(response).to render_template(:new)
+              expect(team.reload.users.map(&:email)).to_not include('admin@gsa.gov')
+            end
+          end
         end
       end
 

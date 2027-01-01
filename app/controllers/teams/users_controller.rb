@@ -256,7 +256,8 @@ class Teams::UsersController < AuthenticatedController
 
   def verified_partner_admin?(email)
     salesforce_service.partner_admin_for_team?(team.uuid, email)
-  rescue StandardError
+  rescue StandardError => err
+    NewRelic::Agent.notice_error(err)
     false
   end
 
